@@ -1,0 +1,35 @@
+{
+  "name": "darijaconnect",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Multilingual RAG assistant for Moroccan public services.",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22.12.0",
+    "npm": ">=10"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:api": "npm run start:dev --workspace apps/api",
+    "dev:web": "npm run start --workspace apps/web",
+    "build": "npm run build --workspaces --if-present",
+    "build:api": "npm run build --workspace apps/api",
+    "build:web": "npm run build --workspace apps/web",
+    "lint": "npm run lint --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "test:e2e": "npm run test:e2e --workspaces --if-present",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "db:up": "docker compose --env-file .env -f infra/docker-compose.yml up -d",
+    "db:down": "docker compose --env-file .env -f infra/docker-compose.yml down",
+    "db:ps": "docker compose --env-file .env -f infra/docker-compose.yml ps",
+    "db:logs": "docker compose --env-file .env -f infra/docker-compose.yml logs -f postgres",
+    "setup:env": "node infra/scripts/init-env.mjs"
+  },
+  "devDependencies": {
+    "prettier": "^3.8.1"
+  }
+}

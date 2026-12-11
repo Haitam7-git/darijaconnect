@@ -1,0 +1,31 @@
+# Run from the repository root:
+#   docker compose --env-file .env -f infra/docker-compose.yml up -d
+name: darijaconnect
+
+services:
+  postgres:
+    # PostgreSQL 17 + pgvector 0.8.1, pinned. Bump deliberately, not through a floating tag.
+    image: pgvector/pgvector:0.8.1-pg17
+    container_name: darijaconnect-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-darijaconnect}
+      POSTGRES_USER: ${POSTGRES_USER:-darija_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (copy .env.example)}
+    ports:
+      # Bound to localhost only: the database is not exposed on the network.
+      - '127.0.0.1:${POSTGRES_PORT:-5432}:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Scripts run ONLY when the data volume is empty (first start).
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+volumes:
+  pgdata:
+    name: darijaconnect_pgdata

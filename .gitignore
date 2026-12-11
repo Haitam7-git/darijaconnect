@@ -1,0 +1,40 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+out-tsc/
+.angular/
+.nest/
+*.tsbuildinfo
+
+# Environment and secrets (only .env.example is tracked)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Logs
+npm-debug.log*
+yarn-error.log*
+*.log
+logs/
+
+# Tests and coverage
+coverage/
+.nyc_output/
+__screenshots__/
+
+# Docker local overrides
+infra/docker-compose.override.yml
+
+# Editors and OS
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+*.swp
+.DS_Store
+Thumbs.db
+
