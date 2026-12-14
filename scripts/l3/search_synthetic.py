@@ -1,13 +1,14 @@
-
 import argparse
 import math
 import os
+from pathlib import Path
 
 import cohere
 import psycopg
 from dotenv import load_dotenv
 
-load_dotenv("infra/.env")
+ROOT = Path(__file__).resolve().parents[2]
+load_dotenv(ROOT / ".env")
 
 MODEL = "embed-multilingual-v3.0"
 DIMENSIONS = 1024
@@ -15,7 +16,6 @@ DIMENSIONS = 1024
 co = cohere.ClientV2(
     api_key=os.environ["COHERE_API_KEY"]
 )
-
 
 def embed_question(question: str) -> list[float]:
     response = co.embed(
@@ -49,10 +49,10 @@ def search(question: str, limit: int = 3):
     with psycopg.connect(
         host="127.0.0.1",
         port=5433,
-        dbname="darijaconnect",
-        user="darijaconnect",
+        dbname=os.environ["POSTGRES_DB"],
+        user=os.environ["POSTGRES_USER"],
         password=os.environ["POSTGRES_PASSWORD"],
-    ) as conn:
+            ) as conn:
 
         with conn.cursor() as cur:
             cur.execute(

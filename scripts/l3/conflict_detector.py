@@ -1,5 +1,6 @@
 
 import json
+import unicodedata
 from pathlib import Path
 
 from scripts.l3.retrieval_policy import (
@@ -7,14 +8,25 @@ from scripts.l3.retrieval_policy import (
     evaluate_retrieval,
 )
 
-CONFLICTS_FILE = Path(
-    "data/synthetic/evaluations/conflicts.json"
+ROOT = Path(__file__).resolve().parents[2]
+
+CONFLICTS_FILE = (
+    ROOT / "data/synthetic/evaluations/conflicts.json"
 )
+
+
+def normalize(text: str) -> str:
+    text = unicodedata.normalize("NFKD", text.casefold())
+    return "".join(
+        char for char in text
+        if not unicodedata.combining(char)
+    )
 
 
 def detect_conflicts(
     results: list[tuple],
     min_similarity: float = 0.50,
+    question: str | None = None,
 ) -> RetrievalDecision:
 
     decision = evaluate_retrieval(
@@ -31,7 +43,24 @@ def detect_conflicts(
         CONFLICTS_FILE.read_text(encoding="utf-8")
     )
 
+    normalized_question = (
+        normalize(question) if question else None
+    )
+
     for rule in rules:
+
+        # Check whether the question concerns this conflict.
+        if normalized_question is not None:
+            trigger_terms = rule.get("trigger_terms", [])
+
+            relevant_topic = any(
+                normalize(term) in normalized_question
+                for term in trigger_terms
+            )
+
+            if not relevant_topic:
+                continue
+
         conflicting_ids = set(rule["document_ids"])
 
         if conflicting_ids.issubset(retrieved_ids):
@@ -39,7 +68,7 @@ def detect_conflicts(
                 status="review_required",
                 document_ids=decision.document_ids,
                 reason=(
-                    f"Contradiction documentée : "
+                    f"Contradiction documentnée : "
                     f"{rule['reason']}"
                 ),
             )

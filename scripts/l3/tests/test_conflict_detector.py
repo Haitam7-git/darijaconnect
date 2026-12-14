@@ -65,6 +65,31 @@ class ConflictDetectorTests(unittest.TestCase):
             decision.status,
             "insufficient_sources",
         )
+    def test_procedure_question_does_not_trigger_delay_conflict(self):
+        rows = [
+            ("TEST-FR-01", "fr", "Procedure", 0.1),
+            ("TEST-FR-02", "fr", "Contradictory delay", 0.1),
+        ]
+
+        decision = detect_conflicts(
+            rows,
+            question="Quels documents faut-il fournir ?",
+        )
+
+        self.assertEqual(decision.status, "retrieved")
+
+    def test_delay_question_triggers_known_conflict(self):
+        rows = [
+            ("TEST-FR-01", "fr", "Three days", 0.1),
+            ("TEST-FR-02", "fr", "Ten days", 0.1),
+        ]
+
+        decision = detect_conflicts(
+            rows,
+            question="Quel est le délai de traitement ?",
+        )
+
+        self.assertEqual(decision.status, "review_required")
 
 
 if __name__ == "__main__":
