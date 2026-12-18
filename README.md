@@ -109,13 +109,15 @@ npm run format:check
 ```bash
 npm run check                    # outils, .env, Git, PostgreSQL + pgvector, test de fonctionnement de l'API
 npm run check -- --start-db      # démarre PostgreSQL s'il est arrêté
-npm run check -- --persist       # vérifie aussi la persistance des données (redémarre le conteneur)
+npm run check -- --persist       # vérifie aussi la persistance : REDÉMARRE le conteneur PostgreSQL local
 npm run check -- --skip-db       # sans Docker
 npm run check:full               # + lint, tests unitaires, tests e2e et builds
 ```
 
+> **Attention** : `--persist` (ici comme dans `verify-db.sh --persist`) redémarre le conteneur `darijaconnect-postgres` et crée puis supprime une table temporaire. À réserver à une base de développement locale et isolée, jamais pendant qu'une autre personne ou un autre processus l'utilise.
+
 Le script (`infra/scripts/check-env.mjs`) affiche `[ OK ]`, `[WARN]` ou `[FAIL]` avec l'action corrective, et se termine en erreur s'il y a au moins un `[FAIL]`.
-Il démarre l'API sur un port libre, vérifie le health, les en-têtes, le CORS, Swagger, le contrat d'erreur du L2 (§5.5) et la journalisation minimale (§3.4), puis l'arrête.
+Il démarre l'API sur un port libre, vérifie le health, les en-têtes, le CORS, Swagger, le contrat d'erreur du L2 (§5.5) et la journalisation minimale (§3.4 : route, statut, latence et correlation ID ; jamais l'URL demandée, ni la query string, ni le corps), puis l'arrête.
 
 ## 10. Organisation GitHub
 

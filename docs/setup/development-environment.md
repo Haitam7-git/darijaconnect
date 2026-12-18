@@ -59,6 +59,8 @@ npm run dev:web   # http://localhost:4200
 npm run check -- --start-db --persist
 ```
 
+**`--persist` redémarre le conteneur PostgreSQL local** (et crée puis supprime une table temporaire) : base de développement locale et isolée uniquement.
+
 Vérifie les outils, `.env`, Git, PostgreSQL + pgvector (avec persistance) et le fonctionnement initial de l'API. `npm run check:full` ajoute lint, tests et builds. Détails dans le README.
 
 ## 5. Contrôles avant Pull Request

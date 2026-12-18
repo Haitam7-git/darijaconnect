@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Verifies PostgreSQL + pgvector from the repository root (Git Bash, WSL, Linux, macOS):
 #   bash infra/scripts/verify-db.sh            # checks 1-3
-#   bash infra/scripts/verify-db.sh --persist  # also restarts the container and checks persistence
+#   bash infra/scripts/verify-db.sh --persist  # also RESTARTS the container and checks persistence
+#                                              (isolated local development database only)
 set -euo pipefail
 
 COMPOSE=(docker compose --env-file .env -f infra/docker-compose.yml)
@@ -27,6 +28,7 @@ version="$("${PSQL[@]}" "SELECT extversion FROM pg_extension WHERE extname = 've
 "${PSQL[@]}" "SELECT '[1,2,3]'::vector <-> '[1,2,4]'::vector;" | sed 's/^/distance test (expected 1): /'
 
 if [ "${1:-}" = "--persist" ]; then
+  echo "[persistence] WARNING: restarts the local PostgreSQL container (isolated development database only)"
   echo "[persistence] writing a marker, restarting the container, reading it back"
   "${PSQL[@]}" "CREATE TABLE IF NOT EXISTS _verify_persistence(v text); DELETE FROM _verify_persistence; INSERT INTO _verify_persistence VALUES ('still-here');" >/dev/null
   "${COMPOSE[@]}" restart postgres >/dev/null

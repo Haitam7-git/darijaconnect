@@ -5,7 +5,8 @@
 //   npm run check:full       the same, plus lint, unit tests, e2e tests and builds
 //
 // Flags: --skip-db (no Docker/PostgreSQL checks)  --start-db (start the database if it is down)
-//        --persist (restart the DB container and check data persistence)
+//        --persist (restarts the local darijaconnect-postgres container and creates then drops a
+//                   temporary table: only for an isolated LOCAL development database)
 //        --build (force an API rebuild)  --full  --verbose
 //
 // Exit code: 0 when nothing failed (warnings are allowed), 1 otherwise.
@@ -398,6 +399,10 @@ async function checkDatabase(env) {
   );
 
   if (flags.has('--persist')) {
+    warn(
+      `--persist restarts the container ${DB_CONTAINER} and creates then drops a temporary table`,
+      'Use it only on an isolated local development database, never while someone else is using it',
+    );
     psql(
       env,
       "CREATE TABLE IF NOT EXISTS _check_persistence(v text); DELETE FROM _check_persistence; INSERT INTO _check_persistence VALUES ('still-here')",
@@ -583,11 +588,17 @@ async function checkApi(env) {
       missing.text,
     );
 
+    await sleep(300); // let the child process flush its access log
     const accessLog = logs.join('').replace(/\u001b\[[0-9;]*m/g, '');
     check(
       /\[[^\]]+\] GET \/api\/v1\/health 200 \d+\.\dms/.test(accessLog),
-      'Access log has method, path, status, latency and request id (L2 3.4)',
+      'Access log has method, route, status, latency and request id (L2 3.4)',
       'Request logger missing',
+    );
+    check(
+      /\[[^\]]+\] GET \(unmatched\) 404 /.test(accessLog) && !accessLog.includes('does-not-exist'),
+      'Access log hides the path of unmatched requests (no URL content in logs)',
+      'The request logger must log the route pattern, never the requested URL',
     );
   } finally {
     child.kill();
