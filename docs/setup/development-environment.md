@@ -5,7 +5,7 @@ Commandes exactes pour un nouveau développeur (Windows : Git Bash).
 ## 1. Outils
 
 ```bash
-node -v      # v22.x attendu (cf. .nvmrc)
+node -v      # >= 22.22.3 (ou >= 24.15, >= 26) : exigence d'Angular 22
 npm -v       # >= 10
 git --version
 docker --version && docker compose version
@@ -53,10 +53,20 @@ npm run dev:api   # http://localhost:3000/api/v1/health  et  /api/v1/docs
 npm run dev:web   # http://localhost:4200
 ```
 
+## 4 bis. Contrôle automatique
+
+```bash
+npm run check -- --start-db --persist
+```
+
+**`--persist` redémarre le conteneur PostgreSQL local** (et crée puis supprime une table temporaire) : base de développement locale et isolée uniquement.
+
+Vérifie les outils, `.env`, Git, PostgreSQL + pgvector (avec persistance) et le fonctionnement initial de l'API. `npm run check:full` ajoute lint, tests et builds. Détails dans le README.
+
 ## 5. Contrôles avant Pull Request
 
 ```bash
-npm run lint && npm test && npm run test:e2e && npm run build
+npm run check:full -- --skip-db   # ou : npm run lint && npm test && npm run test:e2e && npm run build
 ```
 
 ## 6. Dépannage
