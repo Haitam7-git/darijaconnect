@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ChatApi } from '../../../core/services/chat-api';
 import { ChatSource } from '../models/chat-api.model';
+import { CHAT_TRANSLATIONS, ChatLanguage } from '../models/chat-language.model';
 
 interface ChatMessage {
   id: number;
@@ -78,5 +79,27 @@ export class ChatPage {
           this.loading.set(false);
         },
       });
+  }
+  readonly language = signal<ChatLanguage>('fr');
+
+  readonly translations = CHAT_TRANSLATIONS;
+
+  get t() {
+    return this.translations[this.language()];
+  }
+
+  setLanguage(language: ChatLanguage): void {
+    this.language.set(language);
+
+    this.messages.update((messages) =>
+      messages.map((message) =>
+        message.id === 1 && message.role === 'assistant'
+          ? {
+              ...message,
+              content: CHAT_TRANSLATIONS[language].welcome,
+            }
+          : message,
+      ),
+    );
   }
 }

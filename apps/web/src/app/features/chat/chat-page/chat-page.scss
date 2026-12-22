@@ -122,3 +122,47 @@
 .message {
   unicode-bidi: plaintext;
 }
+
+.header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.language-switcher {
+  display: flex;
+  gap: 8px;
+
+  button {
+    padding: 8px 12px;
+    border: 1px solid #ffffff80;
+    border-radius: 8px;
+    background: transparent;
+    color: white;
+    cursor: pointer;
+
+    &.active {
+      background: white;
+      color: #156b5a;
+    }
+  }
+}
+
+.chat-container[dir='rtl'] {
+  .message.user {
+    margin-left: 0;
+    margin-right: auto;
+  }
+
+  .message.assistant {
+    margin-right: 0;
+    margin-left: auto;
+  }
+}
+
+@media (max-width: 600px) {
+  .header-content {
+    flex-wrap: wrap;
+  }
+}

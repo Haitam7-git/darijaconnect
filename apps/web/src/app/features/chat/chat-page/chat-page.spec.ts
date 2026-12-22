@@ -243,4 +243,54 @@ describe('ChatPage', () => {
 
     expect(fixture.nativeElement.querySelector('.sources')).toBeNull();
   });
+  it('should use French by default', () => {
+    expect(component.language()).toBe('fr');
+    expect(component.t.send).toBe('Envoyer');
+  });
+
+  it('should switch the interface to Arabic', () => {
+    component.setLanguage('ar');
+    fixture.detectChanges();
+
+    expect(component.language()).toBe('ar');
+    expect(component.t.send).toBe('إرسال');
+
+    const container: HTMLElement = fixture.nativeElement.querySelector('.chat-container');
+
+    expect(container.getAttribute('dir')).toBe('rtl');
+    expect(container.getAttribute('lang')).toBe('ar');
+  });
+
+  it('should switch back to French', () => {
+    component.setLanguage('ar');
+    component.setLanguage('fr');
+    fixture.detectChanges();
+
+    expect(component.language()).toBe('fr');
+
+    const container: HTMLElement = fixture.nativeElement.querySelector('.chat-container');
+
+    expect(container.getAttribute('dir')).toBe('ltr');
+  });
+
+  it('should preserve messages when switching languages', () => {
+    component.question = 'Bonjour';
+    component.sendMessage();
+
+    component.setLanguage('ar');
+
+    expect(component.messages()[1].content).toBe('Bonjour');
+    expect(component.messages()).toHaveLength(2);
+  });
+  it('should translate the welcome message when switching languages', () => {
+    component.setLanguage('ar');
+
+    expect(component.messages()[0].content).toBe(
+      'السلام عليكم! أنا DarijaConnect. كيفاش نقدر نعاونك؟',
+    );
+
+    component.setLanguage('fr');
+
+    expect(component.messages()[0].content).toContain('Bonjour');
+  });
 });
