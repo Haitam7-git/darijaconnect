@@ -1,11 +1,9 @@
 import json
-import sys
 import tempfile
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / 'scripts'))
 from scripts.l3.prepare_synthetic import build
 
 

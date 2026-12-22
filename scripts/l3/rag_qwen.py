@@ -1,48 +1,27 @@
 
 import argparse
 import json
-import os
 import re
 import sys
 import unicodedata
 import urllib.error
 import urllib.request
 
-from pathlib import Path
-
 # ============================================================
 # CONFIGURATION
 # ============================================================
+# Environment, model and timeouts come from scripts/l3/config.py.
+# The Groq model is a PROTOTYPE default (Groq lists it as a *preview* model); it is not a project decision.
 
-from dotenv import dotenv_values, load_dotenv
-
-ROOT = Path(__file__).resolve().parents[2]
-
-ROOT_ENV = ROOT / ".env"
-INFRA_ENV = ROOT / "infra" / ".env"
-
-root_key = dotenv_values(ROOT_ENV).get("GROQ_API_KEY")
-infra_key = dotenv_values(INFRA_ENV).get("GROQ_API_KEY")
-
-if root_key and root_key.strip():
-    ENV_FILE = ROOT_ENV
-elif infra_key and infra_key.strip():
-    ENV_FILE = INFRA_ENV
-else:
-    ENV_FILE = ROOT_ENV
-
-load_dotenv(ENV_FILE, override=True)
-
+from scripts.l3 import config
 from scripts.l3.conflict_detector import detect_conflicts
+from scripts.l3.retrieval_policy import DEFAULT_MIN_SIMILARITY
 from scripts.l3.search_synthetic import search
-
 
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 
-MODEL = "qwen/qwen3.8-27b"
-
 DEFAULT_TOP_K = 3
-DEFAULT_THRESHOLD = 0.50
+DEFAULT_THRESHOLD = DEFAULT_MIN_SIMILARITY
 
 
 # ============================================================
@@ -115,17 +94,8 @@ def generate_answer(
     passages: list[tuple],
 ) -> str:
 
-    api_key = os.getenv("GROQ_API_KEY", "").strip()
-
-    if not api_key:
-        raise RuntimeError(
-            "GROQ_API_KEY is missing or empty."
-        )
-
-    if not api_key:
-        raise RuntimeError(
-            "GROQ_API_KEY is not configured."
-        )
+    settings = config.llm_config()
+    api_key = settings.api_key
 
     if not passages:
         raise ValueError(
@@ -145,7 +115,7 @@ def generate_answer(
     context = "\n\n---\n\n".join(context_parts)
 
     payload = {
-        "model": MODEL,
+        "model": settings.model,
         "messages": [
             {
                 "role": "system",
@@ -162,7 +132,7 @@ def generate_answer(
             },
         ],
         "temperature": 0.2,
-        "max_tokens": 300,
+        "max_tokens": settings.max_tokens,
     }
 
     request = urllib.request.Request(
@@ -184,7 +154,7 @@ def generate_answer(
 
         with urllib.request.urlopen(
             request,
-            timeout=90,
+            timeout=settings.timeout,
         ) as response:
 
             result = json.load(response)

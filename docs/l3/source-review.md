@@ -1,5 +1,8 @@
 # DarijaConnect — Suivi des sources L3
 
+> Note (audit du 2026-12-19) : le manifeste `data/sources/manifest.json` et les captures cités dans ce document ne figurent pas dans le dépôt.
+> Aucune source officielle n'est approuvée pour l'ingestion tant que la réutilisation n'est pas vérifiée.
+
 Date de vérification : 2026-12-13
 
 ## Watiqa
@@ -21,7 +24,7 @@ Sources :
 Accessibilité locale : oui
 
 Preuves :
-- 8 captures PNG enregistrées
+- 8 captures PNG enregistrées (hors dépôt : aucun fichier PNG n'est versionné ici)
 
 Réutilisation : non vérifiée
 

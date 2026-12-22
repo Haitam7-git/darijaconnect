@@ -4,6 +4,7 @@ import unicodedata
 from pathlib import Path
 
 from scripts.l3.retrieval_policy import (
+    DEFAULT_MIN_SIMILARITY,
     RetrievalDecision,
     evaluate_retrieval,
 )
@@ -25,7 +26,7 @@ def normalize(text: str) -> str:
 
 def detect_conflicts(
     results: list[tuple],
-    min_similarity: float = 0.50,
+    min_similarity: float = DEFAULT_MIN_SIMILARITY,
     question: str | None = None,
 ) -> RetrievalDecision:
 
@@ -68,7 +69,7 @@ def detect_conflicts(
                 status="review_required",
                 document_ids=decision.document_ids,
                 reason=(
-                    f"Contradiction documentnée : "
+                    f"Contradiction documentée : "
                     f"{rule['reason']}"
                 ),
             )
