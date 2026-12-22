@@ -1,0 +1,33 @@
+<div class="chat-container">
+  <header class="chat-header">
+    <h1>DarijaConnect</h1>
+    <p>Assistant d'orientation administrative</p>
+  </header>
+
+  <main class="chat-messages" aria-live="polite">
+    @for (message of messages(); track message.id) {
+      <div
+        class="message"
+        [class.user]="message.role === 'user'"
+        [class.assistant]="message.role === 'assistant'"
+      >
+        <p>{{ message.content }}</p>
+      </div>
+    }
+  </main>
+
+  <form class="chat-input" (ngSubmit)="sendMessage()">
+    <input
+      type="text"
+      name="question"
+      [(ngModel)]="question"
+      placeholder="Posez votre question..."
+      aria-label="Votre question"
+      maxlength="2000"
+    />
+
+    <button type="submit" [disabled]="!question.trim()">
+      Envoyer
+    </button>
+  </form>
+</div>
