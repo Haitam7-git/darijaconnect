@@ -95,3 +95,31 @@
     max-width: 90%;
   }
 }
+
+.sources {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 12px;
+  font-size: 0.875rem;
+
+  a {
+    color: #156b5a;
+    overflow-wrap: anywhere;
+  }
+}
+
+.loading-message {
+  color: #64748b;
+  font-style: italic;
+}
+
+.error-message {
+  color: #b91c1c;
+  padding: 12px;
+}
+
+.message {
+  unicode-bidi: plaintext;
+}
+

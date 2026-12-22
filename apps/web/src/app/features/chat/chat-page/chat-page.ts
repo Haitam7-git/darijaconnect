@@ -1,10 +1,14 @@
-import { Component, signal } from '@angular/core';
+import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ChatApi } from '../../../core/services/chat-api';
+import { ChatSource } from '../models/chat-api.model';
 
 interface ChatMessage {
   id: number;
   role: 'user' | 'assistant';
   content: string;
+  sources?: ChatSource[];
 }
 
 @Component({
@@ -15,7 +19,14 @@ interface ChatMessage {
   styleUrl: './chat-page.scss',
 })
 export class ChatPage {
+  private readonly chatApi = inject(ChatApi);
+  private readonly destroyRef = inject(DestroyRef);
+  private nextId = 2;
+
   question = '';
+
+  readonly loading = signal(false);
+  readonly error = signal<string | null>(null);
 
   readonly messages = signal<ChatMessage[]>([
     {
@@ -28,24 +39,44 @@ export class ChatPage {
   sendMessage(): void {
     const text = this.question.trim();
 
-    if (!text || text.length > 2000) {
+    if (!text || text.length > 2000 || this.loading()) {
       return;
     }
 
     this.messages.update((messages) => [
       ...messages,
       {
-        id: Date.now(),
+        id: this.nextId++,
         role: 'user',
         content: text,
-      },
-      {
-        id: Date.now() + 1,
-        role: 'assistant',
-        content: 'Votre question a été reçue. Le service de réponse sera connecté prochainement.',
       },
     ]);
 
     this.question = '';
+    this.error.set(null);
+    this.loading.set(true);
+
+    this.chatApi
+      .ask({ question: text })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (response) => {
+          this.messages.update((messages) => [
+            ...messages,
+            {
+              id: this.nextId++,
+              role: 'assistant',
+              content: response.answer,
+              sources: response.sources,
+            },
+          ]);
+
+          this.loading.set(false);
+        },
+        error: () => {
+          this.error.set('Une erreur est survenue. Veuillez réessayer.');
+          this.loading.set(false);
+        },
+      });
   }
 }

@@ -1,3 +1,4 @@
+
 <div class="chat-container">
   <header class="chat-header">
     <h1>DarijaConnect</h1>
@@ -10,9 +11,38 @@
         class="message"
         [class.user]="message.role === 'user'"
         [class.assistant]="message.role === 'assistant'"
+        [attr.dir]="'auto'"
       >
         <p>{{ message.content }}</p>
+
+        @if (message.sources?.length) {
+          <div class="sources">
+            <strong>Sources :</strong>
+
+            @for (source of message.sources; track source.documentId + ':' + source.passageId) {
+              <a
+                [href]="source.url"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {{ source.title }}
+              </a>
+            }
+          </div>
+        }
       </div>
+    }
+
+    @if (loading()) {
+      <p class="loading-message" role="status">
+        DarijaConnect prépare une réponse...
+      </p>
+    }
+
+    @if (error(); as errorMessage) {
+      <p class="error-message" role="alert">
+        {{ errorMessage }}
+      </p>
     }
   </main>
 
@@ -24,10 +54,15 @@
       placeholder="Posez votre question..."
       aria-label="Votre question"
       maxlength="2000"
+      dir="auto"
+      [disabled]="loading()"
     />
 
-    <button type="submit" [disabled]="!question.trim()">
-      Envoyer
+    <button
+      type="submit"
+      [disabled]="loading() || !question.trim()"
+    >
+      {{ loading() ? 'En cours...' : 'Envoyer' }}
     </button>
   </form>
 </div>
