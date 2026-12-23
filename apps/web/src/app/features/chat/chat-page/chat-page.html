@@ -41,6 +41,7 @@
 
   <!-- Conversation -->
   <main
+    #messagesContainer
     class="chat-messages"
     aria-label="Conversation DarijaConnect"
     aria-live="polite"
@@ -53,6 +54,17 @@
         dir="auto"
       >
         <p>{{ message.content }}</p>
+
+        @if (message.status) {
+          <p
+            class="message-status"
+            [class.status-answered]="message.status === 'answered'"
+            [class.status-clarification]="message.status === 'clarification_needed'"
+            [class.status-insufficient]="message.status === 'insufficient_sources'"
+          >
+            {{ statusLabel(message.status) }}
+          </p>
+        }
 
         <!-- Source citations -->
         @if (message.sources?.length) {

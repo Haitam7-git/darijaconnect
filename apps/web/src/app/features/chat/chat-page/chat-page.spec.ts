@@ -293,4 +293,92 @@ describe('ChatPage', () => {
 
     expect(component.messages()[0].content).toContain('Bonjour');
   });
+
+  it('should display answered status', () => {
+    component.question = 'Bonjour';
+    component.sendMessage();
+
+    respond({
+      ...mockResponse,
+      status: 'answered',
+    });
+
+    const status = fixture.nativeElement.querySelector('.status-answered');
+
+    expect(status).not.toBeNull();
+    expect(status.textContent).toContain('Réponse disponible');
+  });
+
+  it('should display clarification status', () => {
+    component.question = 'Question administrative';
+    component.sendMessage();
+
+    respond({
+      ...mockResponse,
+      status: 'clarification_needed',
+    });
+
+    const status = fixture.nativeElement.querySelector('.status-clarification');
+
+    expect(status).not.toBeNull();
+    expect(status.textContent).toContain('Précisions nécessaires');
+  });
+
+  it('should display insufficient sources status', () => {
+    component.question = 'Question sans sources';
+    component.sendMessage();
+
+    respond({
+      ...mockResponse,
+      status: 'insufficient_sources',
+      sources: [],
+    });
+
+    const status = fixture.nativeElement.querySelector('.status-insufficient');
+
+    expect(status).not.toBeNull();
+    expect(status.textContent).toContain('Sources fiables insuffisantes');
+  });
+
+  it('should translate response status into Arabic', () => {
+    component.setLanguage('ar');
+    component.question = 'شنو الوثائق المطلوبة؟';
+    component.sendMessage();
+
+    respond({
+      ...mockResponse,
+      status: 'clarification_needed',
+    });
+
+    const status = fixture.nativeElement.querySelector('.status-clarification');
+
+    expect(status.textContent).toContain('نحتاج إلى توضيحات إضافية');
+  });
+  it('should automatically scroll when new messages arrive', () => {
+    const container = fixture.nativeElement.querySelector('.chat-messages') as HTMLElement;
+
+    Object.defineProperty(container, 'scrollHeight', {
+      configurable: true,
+      value: 500,
+    });
+
+    component.question = 'Bonjour';
+    component.sendMessage();
+
+    fixture.detectChanges();
+
+    expect(container.scrollTop).toBe(500);
+
+    Object.defineProperty(container, 'scrollHeight', {
+      configurable: true,
+      value: 700,
+    });
+
+    respond();
+
+    // Allow Angular to render the assistant response.
+    fixture.detectChanges();
+
+    expect(container.scrollTop).toBe(700);
+  });
 });

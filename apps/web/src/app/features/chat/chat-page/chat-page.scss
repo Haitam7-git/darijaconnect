@@ -166,3 +166,27 @@
     flex-wrap: wrap;
   }
 }
+
+.message-status {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.status-answered {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.status-clarification {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.status-insufficient {
+  background: #e2e8f0;
+  color: #475569;
+}

@@ -1,14 +1,24 @@
-import { Component, DestroyRef, inject, signal } from '@angular/core';
+import {
+  ChangeDetectorRef,
+  Component,
+  DestroyRef,
+  ElementRef,
+  inject,
+  signal,
+  ViewChild,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+
 import { ChatApi } from '../../../core/services/chat-api';
-import { ChatSource } from '../models/chat-api.model';
+import { ChatSource, ChatStatus } from '../models/chat-api.model';
 import { CHAT_TRANSLATIONS, ChatLanguage } from '../models/chat-language.model';
 
 interface ChatMessage {
   id: number;
   role: 'user' | 'assistant';
   content: string;
+  status?: ChatStatus;
   sources?: ChatSource[];
 }
 
@@ -22,6 +32,8 @@ interface ChatMessage {
 export class ChatPage {
   private readonly chatApi = inject(ChatApi);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly changeDetectorRef = inject(ChangeDetectorRef);
+
   private nextId = 2;
 
   question = '';
@@ -29,13 +41,34 @@ export class ChatPage {
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
 
+  readonly language = signal<ChatLanguage>('fr');
+
+  readonly translations = CHAT_TRANSLATIONS;
+
   readonly messages = signal<ChatMessage[]>([
     {
       id: 1,
       role: 'assistant',
-      content: 'Bonjour ! Je suis DarijaConnect. Comment puis-je vous aider ?',
+      content: CHAT_TRANSLATIONS.fr.welcome,
     },
   ]);
+
+  @ViewChild('messagesContainer')
+  private messagesContainer?: ElementRef<HTMLElement>;
+
+  private scrollToBottom(): void {
+    this.changeDetectorRef.detectChanges();
+
+    const container = this.messagesContainer?.nativeElement;
+
+    if (container) {
+      container.scrollTop = container.scrollHeight;
+    }
+  }
+
+  get t() {
+    return this.translations[this.language()];
+  }
 
   sendMessage(): void {
     const text = this.question.trim();
@@ -57,6 +90,8 @@ export class ChatPage {
     this.error.set(null);
     this.loading.set(true);
 
+    this.scrollToBottom();
+
     this.chatApi
       .ask({ question: text })
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -68,24 +103,33 @@ export class ChatPage {
               id: this.nextId++,
               role: 'assistant',
               content: response.answer,
+              status: response.status,
               sources: response.sources,
             },
           ]);
 
           this.loading.set(false);
+          this.scrollToBottom();
         },
+
         error: () => {
-          this.error.set('Une erreur est survenue. Veuillez réessayer.');
+          this.error.set(this.t.error);
           this.loading.set(false);
         },
       });
   }
-  readonly language = signal<ChatLanguage>('fr');
 
-  readonly translations = CHAT_TRANSLATIONS;
+  statusLabel(status: ChatStatus): string {
+    switch (status) {
+      case 'answered':
+        return this.t.answered;
 
-  get t() {
-    return this.translations[this.language()];
+      case 'clarification_needed':
+        return this.t.clarificationNeeded;
+
+      case 'insufficient_sources':
+        return this.t.insufficientSources;
+    }
   }
 
   setLanguage(language: ChatLanguage): void {
@@ -101,5 +145,9 @@ export class ChatPage {
           : message,
       ),
     );
+
+    if (this.error()) {
+      this.error.set(CHAT_TRANSLATIONS[language].error);
+    }
   }
 }
