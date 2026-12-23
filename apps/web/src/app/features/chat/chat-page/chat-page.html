@@ -1,0 +1,136 @@
+
+<div
+  class="chat-container"
+  [attr.lang]="language()"
+  [attr.dir]="language() === 'ar' ? 'rtl' : 'ltr'"
+>
+  <!-- Header -->
+  <header class="chat-header">
+    <div class="header-content">
+      <div>
+        <h1>{{ t.title }}</h1>
+        <p>{{ t.subtitle }}</p>
+      </div>
+
+      <!-- Language selector -->
+      <div
+        class="language-switcher"
+        role="group"
+        aria-label="Langue de l'interface"
+      >
+        <button
+          type="button"
+          [class.active]="language() === 'fr'"
+          [attr.aria-pressed]="language() === 'fr'"
+          (click)="setLanguage('fr')"
+        >
+          FR
+        </button>
+
+        <button
+          type="button"
+          [class.active]="language() === 'ar'"
+          [attr.aria-pressed]="language() === 'ar'"
+          (click)="setLanguage('ar')"
+        >
+          العربية
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Conversation -->
+  <main
+    #messagesContainer
+    class="chat-messages"
+    aria-label="Conversation DarijaConnect"
+    aria-live="polite"
+  >
+    @for (message of messages(); track message.id) {
+      <div
+        class="message"
+        [class.user]="message.role === 'user'"
+        [class.assistant]="message.role === 'assistant'"
+        dir="auto"
+      >
+        <p>{{ message.content }}</p>
+
+        @if (message.status) {
+          <p
+            class="message-status"
+            [class.status-answered]="message.status === 'answered'"
+            [class.status-clarification]="message.status === 'clarification_needed'"
+            [class.status-insufficient]="message.status === 'insufficient_sources'"
+          >
+            {{ statusLabel(message.status) }}
+          </p>
+        }
+
+        <!-- Source citations -->
+        @if (message.sources?.length) {
+          <div class="sources">
+            <strong>{{ t.sources }}</strong>
+
+            @for (
+              source of message.sources;
+              track source.documentId + ':' + source.passageId
+              ) {
+              <a
+                [href]="source.url"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {{ source.title }}
+              </a>
+            }
+          </div>
+        }
+      </div>
+    }
+
+    <!-- Loading indicator -->
+    @if (loading()) {
+      <p
+        class="loading-message"
+        role="status"
+      >
+        {{ t.loading }}
+      </p>
+    }
+
+    <!-- Error message -->
+    @if (error()) {
+      <p
+        class="error-message"
+        role="alert"
+      >
+        {{ t.error }}
+      </p>
+    }
+  </main>
+
+  <!-- Message input -->
+  <form
+    class="chat-input"
+    (ngSubmit)="sendMessage()"
+  >
+    <input
+      type="text"
+      name="question"
+      [(ngModel)]="question"
+      [placeholder]="t.placeholder"
+      [attr.aria-label]="t.placeholder"
+      maxlength="2000"
+      dir="auto"
+      autocomplete="off"
+      [disabled]="loading()"
+    />
+
+    <button
+      type="submit"
+      [disabled]="loading() || !question.trim()"
+    >
+      {{ loading() ? t.loading : t.send }}
+    </button>
+  </form>
+</div>
