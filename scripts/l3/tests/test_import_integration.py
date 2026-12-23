@@ -7,10 +7,13 @@ so that a development ``.env`` can never be picked up by accident:
     L3_TEST_POSTGRES_USER, L3_TEST_POSTGRES_PASSWORD
 
 Isolation guarantees (even if the variables point to a database that already holds data):
-  - everything happens in a throwaway schema ``l3_test_<random>``, created by the test and dropped at the end;
-  - the connection ``search_path`` is that schema first, so an existing ``public.synthetic_chunks`` is shadowed
-    and never read or written (a test checks its row count before and after);
-  - every DROP is schema-qualified and guarded by the ``l3_test_`` prefix;
+  - all test tables live in a throwaway schema ``l3_test_<random>``, created by the test and dropped at the end;
+  - the connection ``search_path`` puts that schema before ``public``, so unqualified test operations resolve
+    to the throwaway schema first;
+  - the test snapshots ``public.synthetic_chunks`` only when it already exists, then verifies that it is
+    unchanged; when absent, it must remain absent;
+  - the tests never create, alter, insert into, truncate, or drop objects in ``public``;
+  - every cleanup DROP is schema-qualified and guarded by the ``l3_test_`` prefix;
   - the ``vector`` extension must already be installed: the tests neither install nor drop it.
 Prefer a throwaway database anyway: ``CREATE DATABASE darijaconnect_l3_test;`` then ``CREATE EXTENSION vector;``.
 """
@@ -65,33 +68,17 @@ class ImporterAgainstPostgresTests(unittest.TestCase):
             cls.admin.close()
             raise unittest.SkipTest("the vector extension must already be installed in the test database")
 
-        # A sentinel table in this dedicated test database ensures the
-        # isolation test always runs, even when public.synthetic_chunks
-        # did not exist before the test.
-        cls.public_fixture_created = False
-
-        if cls._public_snapshot() is None:
-            cls.admin.execute("""
-                CREATE TABLE public.synthetic_chunks (
-                    sentinel_id INTEGER PRIMARY KEY,
-                    payload TEXT NOT NULL,
-                    metadata JSONB NOT NULL DEFAULT '{}'::jsonb
-                )
-            """)
-            cls.admin.execute("""
-                INSERT INTO public.synthetic_chunks
-                    (sentinel_id, payload, metadata)
-                VALUES
-                    (1, 'sentinel-one', '{"marker":"preserve-1"}'::jsonb),
-                    (2, 'sentinel-two', '{"marker":"preserve-2"}'::jsonb)
-            """)
-            cls.public_fixture_created = True
-
-        cls.public_before = cls._public_snapshot()
-        if cls.public_before is None:
-            raise RuntimeError("Could not establish public table snapshot")
-
         cls.admin.execute(f'CREATE SCHEMA "{cls.schema}"')
+        current_schema = cls.admin.execute("SELECT current_schema()").fetchone()[0]
+        if current_schema != cls.schema:
+            raise RuntimeError(
+                f"Expected test schema {cls.schema!r} to be first in search_path, "
+                f"got {current_schema!r}"
+            )
+
+        # Read-only baseline: None means public.synthetic_chunks is absent.
+        # The test suite must preserve either state and never provision a fixture in public.
+        cls.public_before = cls._public_snapshot()
 
     @classmethod
     def tearDownClass(cls):
@@ -101,10 +88,6 @@ class ImporterAgainstPostgresTests(unittest.TestCase):
                     f'DROP SCHEMA IF EXISTS "{cls.schema}" CASCADE'
                 )
 
-            if getattr(cls, "public_fixture_created", False):
-                cls.admin.execute(
-                    "DROP TABLE IF EXISTS public.synthetic_chunks"
-                )
         finally:
             cls.admin.close()
 
@@ -426,13 +409,12 @@ class ImporterAgainstPostgresTests(unittest.TestCase):
         self.assertFalse(self.state()[("TEST-A", 0)]["no_embedding"], "a second run embeds the new text")
 
     # ---- isolation proof (named zz so that it runs last)
-    def test_zz_an_existing_public_table_was_never_touched(self):
-        self.assertIsNotNone(self.public_before)
+    def test_zz_public_schema_was_never_touched(self):
         self.assertEqual(
             self._public_snapshot(),
             self.public_before,
-            "The public table structure, indexes, constraints, triggers "
-            "and row contents must remain unchanged.",
+            "An existing public.synthetic_chunks table must remain unchanged, "
+            "and an absent table must remain absent.",
         )
 
 
