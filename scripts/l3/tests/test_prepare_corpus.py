@@ -1,7 +1,5 @@
 import unittest
-import sys
 from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 from scripts.l3.prepare_corpus import normalize, chunk_text
 
 class PrepareCorpusTests(unittest.TestCase):

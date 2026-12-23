@@ -1,0 +1,6 @@
+# Dependencies of the L3 prototype scripts (scripts/l3). The unit tests only need the standard library.
+# Versions below were the ones resolved and exercised during the audit of 2026-12-19.
+# Install:  python -m venv .venv && . .venv/bin/activate && pip install -r scripts/l3/requirements.txt
+cohere~=7.4
+psycopg[binary]~=3.3
+python-dotenv~=1.2

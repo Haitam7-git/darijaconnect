@@ -1,17 +1,15 @@
+"""Manual check of the Cohere key and of the embedding dimension (real API call, not run in tests).
 
-import os
+Run:  python -m scripts.l3.test_cohere
+"""
 
-import cohere
-from dotenv import load_dotenv
+from scripts.l3 import config
 
-load_dotenv("infra/.env")
-
-client = cohere.ClientV2(
-    api_key=os.environ["COHERE_API_KEY"]
-)
+settings = config.embedding_config()
+client = config.cohere_client()
 
 response = client.embed(
-    model="embed-multilingual-v3.0",
+    model=settings.model,
     texts=["Bonjour, ceci est un test DarijaConnect."],
     input_type="search_document",
     embedding_types=["float"],
@@ -20,6 +18,7 @@ response = client.embed(
 vector = response.embeddings.float[0]
 
 print("Cohere API: OK")
+print("Model:", settings.model)
 print("Dimensions:", len(vector))
 
-assert len(vector) == 1024
+assert len(vector) == settings.dimension, f"expected {settings.dimension} dimensions"

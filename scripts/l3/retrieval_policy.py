@@ -2,6 +2,10 @@
 from dataclasses import dataclass
 from typing import Literal
 
+# Provisional experimental value, NOT validated (see docs/l3/RETRIEVAL_EVALUATION.md).
+# Single source of truth: every script imports it from here.
+DEFAULT_MIN_SIMILARITY = 0.50
+
 Status = Literal[
     "retrieved",
     "insufficient_sources",
@@ -18,7 +22,7 @@ class RetrievalDecision:
 
 def evaluate_retrieval(
     results: list[tuple],
-    min_similarity: float = 0.50,
+    min_similarity: float = DEFAULT_MIN_SIMILARITY,
 ) -> RetrievalDecision:
     """
     Provisional retrieval policy.

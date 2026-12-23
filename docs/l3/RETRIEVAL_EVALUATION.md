@@ -11,9 +11,9 @@ procédure administrative marocaine réelle.
 
 ## 2. Environnement technique
 
-- Langage : Python
+- Langage : Python (prototype L3 ; la cible du projet reste NestJS / TypeScript, décision d'architecture en attente)
 - Base de données : PostgreSQL 17
-- Extension : pgvector 1.0.0
+- Extension : pgvector (version à renseigner ; le socle du projet épingle PostgreSQL 17 et pgvector 0.8.1)
 - API d'embeddings : Cohere
 - Modèle : embed-multilingual-v3.0
 - Dimension : 1024
@@ -32,6 +32,9 @@ procédure administrative marocaine réelle.
 
 Résultats des contrôles de récupération :
 3/3 tests évalués réussis.
+
+Attention aux marges : le cas hors corpus (0.4902) reste à 0.0098 sous le seuil et le cas en darija (0.5071) le dépasse de 0.0071.
+Ces écarts sont très faibles, le seuil de 0.50 n'est donc pas validé.
 
 Le scénario hors corpus n'était pas inclus
 dans ces trois contrôles.
@@ -74,7 +77,8 @@ des contradictions par un modèle de langage.
 ## 6. Tests unitaires
 
 Résultat :
-13 tests exécutés, 13 réussis.
+15 tests unitaires hors réseau : `python -m unittest discover -s scripts/l3/tests -t .` (26 avec les tests de configuration et d'import ajoutés lors de l'audit du 2026-12-19).
+Les scripts qui appellent Cohere, Groq ou PostgreSQL (`test_cohere.py`, `test_conflict_search.py`, `test_qwen_rag.py`) ne sont pas des tests automatisés et ne sont pas exécutés par la CI GitHub, qui ne couvre que Node.
 
 Les tests couvrent :
 - Nettoyage documentaire.
@@ -91,7 +95,10 @@ Les tests couvrent :
 - Seuil de similarité non calibré.
 - Absence de validation sur corpus officiel.
 - Détection de contradiction basée sur des règles.
-- Aucun LLM de génération intégré à ce stade.
+- Le prototype RAG (`scripts/l3/rag_qwen.py`, Qwen via Groq, modèle *preview*) est expérimental : un filtre par mot-clé ne laisse passer que les questions contenant « Testville » (le test « hors corpus » est donc écarté avant toute recherche) et les citations de la réponse ne sont pas vérifiées par rapport aux passages fournis.
+- Les métriques sont calculées après application du seuil et `Precision@k` est divisée par `k` : avec un seul document pertinent et `k = 3`, la précision maximale est 0.333.
+- La recherche ne renvoie ni titre, ni URL, ni identifiant de passage : les citations exigées par le L2 (§5.3) ne peuvent pas encore être construites.
+- La colonne `embedding` n'a pas de dimension fixée : aucun index vectoriel (HNSW) ne peut être créé tant que la dimension n'est pas décidée.
 - Aucune mesure représentative des performances
   en production.
 

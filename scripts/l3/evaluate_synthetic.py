@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 from scripts.l3.conflict_detector import detect_conflicts
+from scripts.l3.retrieval_policy import DEFAULT_MIN_SIMILARITY
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -86,7 +87,7 @@ def main():
     )
 
     parser.add_argument("--k", type=int, default=3)
-    parser.add_argument("--threshold", type=float, default=0.50)
+    parser.add_argument("--threshold", type=float, default=DEFAULT_MIN_SIMILARITY)
 
     args = parser.parse_args()
 
@@ -105,7 +106,7 @@ def main():
     recall_scores = []
     mrr_scores = []
 
-    print("\nDARİJACONNECT — SYNTHETIC RAG EVALUATION")
+    print("\nDARIJACONNECT — SYNTHETIC RAG EVALUATION")
     print(f"Top-K: {args.k}")
     print(f"Similarity threshold: {args.threshold}")
     print("=" * 65)
@@ -145,6 +146,9 @@ def main():
     total = len(checks)
     passed = sum(checks)
 
+    if total == 0:
+        parser.error(f"No evaluation case found in {CASES_PATH}")
+
     print("\n" + "=" * 65)
     print("FINAL EVALUATION")
 
@@ -168,6 +172,7 @@ def main():
         )
 
     print("=" * 65)
+    return 0 if passed == total else 1
 
 
 # Lazy import of the Cohere/pgvector search function.
@@ -178,4 +183,4 @@ def search_results(question, k):
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

@@ -6,13 +6,10 @@ import argparse
 import hashlib
 import json
 import re
-import sys
 import unicodedata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "scripts"))
-
 from scripts.l3.prepare_corpus import chunk_text, normalize
 
 
