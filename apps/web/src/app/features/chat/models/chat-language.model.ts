@@ -9,6 +9,11 @@ export interface ChatTranslations {
   loading: string;
   error: string;
   sources: string;
+
+  // Response status translations
+  answered: string;
+  clarificationNeeded: string;
+  insufficientSources: string;
 }
 
 export const CHAT_TRANSLATIONS: Record<ChatLanguage, ChatTranslations> = {
@@ -21,7 +26,12 @@ export const CHAT_TRANSLATIONS: Record<ChatLanguage, ChatTranslations> = {
     loading: 'DarijaConnect prépare une réponse...',
     error: 'Une erreur est survenue. Veuillez réessayer.',
     sources: 'Sources :',
+
+    answered: 'Réponse disponible',
+    clarificationNeeded: 'Précisions nécessaires',
+    insufficientSources: 'Sources fiables insuffisantes',
   },
+
   ar: {
     title: 'DarijaConnect',
     subtitle: 'مساعد للإرشاد الإداري',
@@ -31,5 +41,9 @@ export const CHAT_TRANSLATIONS: Record<ChatLanguage, ChatTranslations> = {
     loading: 'DarijaConnect كيوجد الجواب...',
     error: 'وقع مشكل. عاود حاول من فضلك.',
     sources: 'المصادر:',
+
+    answered: 'الجواب متوفر',
+    clarificationNeeded: 'نحتاج إلى توضيحات إضافية',
+    insufficientSources: 'المصادر الموثوقة غير كافية',
   },
 };
