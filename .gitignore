@@ -38,3 +38,8 @@ infra/docker-compose.override.yml
 .DS_Store
 Thumbs.db
 
+
+# Python generated artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/

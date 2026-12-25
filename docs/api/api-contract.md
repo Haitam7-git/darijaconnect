@@ -1,19 +1,99 @@
-# Contrats API (référence L2 §5)
+# Contrats API — DarijaConnect
 
-> Statut : **conception préliminaire à valider**. Seul `GET /api/v1/health` existe dans le code. Les autres endpoints sont décrits ici pour mémoire et ne sont pas implémentés.
+> Statut : implémentation partielle du contrat L2. Les routes Health et Sources sont implémentées ; Chat et ingestion administrative restent à construire.
 
-Règles transversales : base `/api/v1`, JSON UTF-8, validation stricte des DTO, HTTPS hors local, erreurs `{ requestId, code, message }`, documentation OpenAPI.
+## Règles transversales
 
-| Méthode | Endpoint               | Rôle                                                                                      | État         |
-| ------- | ---------------------- | ----------------------------------------------------------------------------------------- | ------------ |
-| POST    | `/chat/query`          | Question, clarification ou réponse sourcée ; limite de débit                              | à faire      |
-| GET     | `/sources`             | Lister les sources sélectionnées (pagination)                                             | à faire      |
-| GET     | `/sources/:id`         | Métadonnées d'une source et URL officielle                                                | à faire      |
-| GET     | `/health`              | Santé applicative (sans secrets)                                                          | **en place** |
-| POST    | `/admin/ingestion`     | Lancer l'ingestion d'une URL approuvée (auth admin, 202 + `ingestionId`, `status=queued`) | à faire      |
-| GET     | `/admin/ingestion/:id` | État d'un traitement (auth admin)                                                         | à faire      |
+- Préfixe global : `/api/v1`.
+- Format : JSON UTF-8.
+- Validation stricte : les propriétés inconnues sont rejetées.
+- Format d'erreur : `{ requestId, code, message }`.
+- OpenAPI : `/api/v1/docs` et `/api/v1/docs-json` hors production.
+- Identifiants de sources : UUID.
 
-`POST /chat/query` : `question` (requis, non vide après trim, 2 000 caractères Unicode max), `sessionId` (optionnel, opaque, non nominatif). Réponse : `requestId`, `status` ∈ {`answered`, `clarification_needed`, `insufficient_sources`}, `language`, `answer`, `sources[]` (`documentId`, `passageId`, `title`, `url`).
+## Endpoints
 
-Codes HTTP : 200 (y compris clarification et absence de sources), 400, 401/403 (admin), 404, 413, 429, 502/503.
-Évolution possible : statut `conflicting_sources` (L2 §7.3.7), qui impliquerait contrat API, backend et frontend.
+| Méthode | Endpoint               | Description                                   | État         |
+| ------- | ---------------------- | --------------------------------------------- | ------------ |
+| POST    | `/chat/query`          | Question et réponse conversationnelle sourcée | À construire |
+| GET     | `/sources`             | Liste paginée des sources publiques           | Implémenté   |
+| GET     | `/sources/:id`         | Métadonnées d'une source publique             | Implémenté   |
+| GET     | `/health`              | Liveness applicative                          | Implémenté   |
+| POST    | `/admin/ingestion`     | Déclenchement d'une ingestion autorisée       | À construire |
+| GET     | `/admin/ingestion/:id` | État d'une ingestion                          | À construire |
+
+## GET /sources
+
+Paramètres de requête :
+
+| Paramètre | Type   | Défaut | Contraintes           |
+| --------- | ------ | -----: | --------------------- |
+| `limit`   | entier |     20 | 1 à 100               |
+| `offset`  | entier |      0 | Supérieur ou égal à 0 |
+
+Seuls les documents satisfaisant simultanément ces conditions sont retournés :
+
+- `status = 'approved'`
+- `reuse_authorized = true`
+
+Réponse :
+
+```json
+{
+  "items": [],
+  "pagination": {
+    "limit": 20,
+    "offset": 0,
+    "total": 0
+  }
+}
+```
+
+Chaque élément de `items` expose `id`, `title`, `url`, `organization`, `language`, `version`, `collectedAt` et `publishedAt`.
+
+## GET /sources/:id
+
+Retourne les métadonnées d'une source approuvée et autorisée.
+
+- UUID invalide : `400 BAD_REQUEST`.
+- Source inexistante ou non publiable : `404 SOURCE_NOT_FOUND`.
+- Le contenu des chunks et les données internes ne sont pas exposés.
+
+## Publication et autorisation
+
+Les routes publiques Sources sont en lecture seule. Elles ne permettent ni de créer une source ni de modifier son statut.
+
+Une source nouvellement enregistrée doit avoir le statut `pending_review`. L'approbation impose une autorisation de réutilisation documentée par `reuse_authorized_at` et `reuse_authorization_reference`.
+
+L'interface d'administration, l'authentification et le processus d'approbation restent à implémenter. La présence d'une page administrative accessible publiquement ne constitue pas, à elle seule, une autorisation de réutilisation.
+
+## POST /chat/query — prévu
+
+Entrée :
+
+- `question` : obligatoire, non vide après trim, maximum 2 000 caractères Unicode.
+- `sessionId` : optionnel, opaque et non nominatif.
+
+Réponse prévue : `requestId`, `status`, `language`, `answer` et `sources[]`.
+
+Statuts prévus : `answered`, `clarification_needed`, `insufficient_sources`.
+
+## Ingestion administrative — prévue
+
+`POST /admin/ingestion` devra être protégé par une authentification administrative et accepter uniquement des sources approuvées.
+
+Réponse prévue : `202 Accepted`, `ingestionId` et `status = queued`.
+
+`GET /admin/ingestion/:id` devra également être protégé.
+
+## Codes HTTP
+
+- `200` : lecture réussie.
+- `202` : ingestion acceptée.
+- `400` : entrée invalide.
+- `401` / `403` : authentification ou autorisation administrative.
+- `404` : ressource absente ou non publique.
+- `413` : corps trop volumineux.
+- `429` : limite de débit dépassée.
+- `502` / `503` : dépendance externe indisponible.
+- `500` : erreur interne sans détail technique exposé.

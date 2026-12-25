@@ -3,12 +3,18 @@ import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AppConfigModule } from './config/app-config.module.js';
 import { THROTTLER_OPTIONS } from './config/throttling.js';
+import { DatabaseModule } from './database/database.module.js';
+import { DocumentsModule } from './documents/documents.module.js';
 import { HealthModule } from './health/health.module.js';
 
-// Business modules (chat, rag, documents, ingestion, sources) are added here
-// by their owners when their implementation starts.
 @Module({
-  imports: [AppConfigModule, ThrottlerModule.forRoot(THROTTLER_OPTIONS), HealthModule],
+  imports: [
+    AppConfigModule,
+    DatabaseModule,
+    DocumentsModule,
+    ThrottlerModule.forRoot(THROTTLER_OPTIONS),
+    HealthModule,
+  ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
 export class AppModule {}
