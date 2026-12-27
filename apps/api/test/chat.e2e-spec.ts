@@ -3,12 +3,16 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/app.setup.js';
+import { RAG_PROVIDERS_CONFIGURED } from '../src/rag/rag.constants.js';
 
 describe('Chat (e2e)', () => {
   let app: INestApplication;
 
   beforeAll(async () => {
-    const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
+    const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
+      .overrideProvider(RAG_PROVIDERS_CONFIGURED)
+      .useValue(false)
+      .compile();
     app = moduleRef.createNestApplication();
     configureApp(app);
     await app.init();

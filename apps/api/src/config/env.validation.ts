@@ -65,6 +65,34 @@ export class EnvironmentVariables {
   LLM_API_KEY?: string;
 
   @IsOptional()
+  @IsUrl({ require_tld: false, require_protocol: true })
+  LLM_BASE_URL?: string;
+
+  @IsOptional()
+  @IsString()
+  LLM_MODEL?: string;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1000)
+  @Max(120000)
+  LLM_TIMEOUT_MS: number = 30000;
+
+  @IsOptional()
+  @IsString()
+  EMBEDDING_PROVIDER?: string;
+
+  @IsOptional()
+  @IsString()
+  EMBEDDING_API_KEY?: string;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1000)
+  @Max(120000)
+  EMBEDDING_TIMEOUT_MS: number = 30000;
+
+  @IsOptional()
   @IsString()
   EMBEDDING_MODEL?: string;
 
@@ -72,6 +100,22 @@ export class EnvironmentVariables {
   @IsInt()
   @Min(1)
   EMBEDDING_DIMENSION?: number;
+
+  @IsOptional()
+  @IsString()
+  INGESTION_ALLOWED_HOSTS?: string;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1000)
+  @Max(120000)
+  INGESTION_FETCH_TIMEOUT_MS: number = 15000;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1024)
+  @Max(10485760)
+  INGESTION_MAX_RESPONSE_BYTES: number = 5242880;
 }
 
 /** Treat empty strings (`KEY=` in .env) as "not set". */

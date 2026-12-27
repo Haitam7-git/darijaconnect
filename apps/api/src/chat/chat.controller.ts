@@ -20,14 +20,14 @@ export class ChatController {
   @ApiOperation({
     summary: 'Submit a question to DarijaConnect',
     description:
-      'Returns a safe insufficient_sources response until the verified-document RAG pipeline is connected.',
+      'Uses the verified-document RAG pipeline when providers are configured and otherwise returns a safe insufficient_sources response.',
   })
   @ApiOkResponse({ type: ChatResponseDto })
   @ApiBadRequestResponse({ description: 'The question or session identifier is invalid.' })
-  query(
+  async query(
     @Body() request: ChatRequestDto,
     @Req() httpRequest: RequestWithId,
-  ): ChatResponseDto {
+  ): Promise<ChatResponseDto> {
     return this.chatService.query(request, httpRequest.id);
   }
 }

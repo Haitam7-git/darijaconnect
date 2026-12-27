@@ -27,6 +27,8 @@
     "db:down": "docker compose --env-file .env -f infra/docker-compose.yml down",
     "db:ps": "docker compose --env-file .env -f infra/docker-compose.yml ps",
     "db:logs": "docker compose --env-file .env -f infra/docker-compose.yml logs -f postgres",
+    "db:migrate": "node --env-file=.env ./node_modules/node-pg-migrate/bin/node-pg-migrate.js up --migrations-dir apps/api/migrations --migrations-table darijaconnect_migrations --migrations-schema public --schema public --verbose",
+    "db:migrate:dry": "node --env-file=.env ./node_modules/node-pg-migrate/bin/node-pg-migrate.js up --migrations-dir apps/api/migrations --migrations-table darijaconnect_migrations --migrations-schema public --schema public --dry-run --verbose",
     "setup:env": "node infra/scripts/init-env.mjs",
     "check": "node infra/scripts/check-env.mjs",
     "check:full": "node infra/scripts/check-env.mjs --full"
