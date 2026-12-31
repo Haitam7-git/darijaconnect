@@ -1,0 +1,5 @@
+[
+  {"id":"TEST-FR-01","title":"Attestation expérimentale Testville","language":"fr","local_file":"testville_residence_fr.txt","scenario":"nominal","fictional":true},
+  {"id":"TEST-ARY-01","title":"وثيقة تيستفيل التجريبية","language":"ary","local_file":"testville_residence_ar.txt","scenario":"nominal","fictional":true},
+  {"id":"TEST-FR-02","title":"Attestation Testville — version contradictoire","language":"fr","local_file":"testville_residence_conflict_fr.txt","scenario":"contradiction","fictional":true}
+]

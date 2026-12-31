@@ -38,3 +38,11 @@ infra/docker-compose.override.yml
 .DS_Store
 Thumbs.db
 
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/

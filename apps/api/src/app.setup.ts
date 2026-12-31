@@ -6,6 +6,7 @@ import {
   REQUEST_ID_HEADER,
   requestIdMiddleware,
 } from './common/middleware/request-id.middleware.js';
+import { requestLoggerMiddleware } from './common/middleware/request-logger.middleware.js';
 
 export const API_PREFIX = 'api/v1';
 
@@ -19,6 +20,7 @@ export function configureApp(app: INestApplication): void {
   );
 
   app.use(requestIdMiddleware);
+  app.use(requestLoggerMiddleware);
   app.setGlobalPrefix(API_PREFIX);
 
   app.useGlobalPipes(
