@@ -5,7 +5,7 @@
   "description": "Multilingual RAG assistant for Moroccan public services.",
   "license": "UNLICENSED",
   "engines": {
-    "node": ">=22.12.0",
+    "node": "^22.22.3 || ^24.15.0 || >=26.0.0",
     "npm": ">=10"
   },
   "workspaces": [
@@ -27,7 +27,9 @@
     "db:down": "docker compose --env-file .env -f infra/docker-compose.yml down",
     "db:ps": "docker compose --env-file .env -f infra/docker-compose.yml ps",
     "db:logs": "docker compose --env-file .env -f infra/docker-compose.yml logs -f postgres",
-    "setup:env": "node infra/scripts/init-env.mjs"
+    "setup:env": "node infra/scripts/init-env.mjs",
+    "check": "node infra/scripts/check-env.mjs",
+    "check:full": "node infra/scripts/check-env.mjs --full"
   },
   "devDependencies": {
     "prettier": "^3.8.1"
