@@ -1,0 +1,5 @@
+DOCUMENT FICTIF — EXERCICE TECHNIQUE — AUCUNE VALEUR ADMINISTRATIVE
+Source pédagogique : DarijaConnect / scénario Testville.
+Domaine : attestation expérimentale de résidence de la ville imaginaire de Testville.
+Dans cet univers fictif, une personne majeure présente le formulaire TEST-01 et une carte de visite de Testville. Le délai simulé de traitement est de trois jours de laboratoire. Aucun paiement n'est demandé dans cette simulation. En cas de formulaire incomplet, le système retourne une demande de clarification.
+Ces instructions ne correspondent à aucune démarche marocaine réelle.

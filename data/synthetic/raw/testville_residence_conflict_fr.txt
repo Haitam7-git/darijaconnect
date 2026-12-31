@@ -1,0 +1,4 @@
+DOCUMENT FICTIF CONTRADICTOIRE — EXERCICE TECHNIQUE.
+Source pédagogique : DarijaConnect / variante de conflit volontaire.
+Pour la même attestation expérimentale de résidence de Testville, ce document fictif annonce un délai de dix jours de laboratoire, en contradiction volontaire avec la valeur de trois jours indiquée par le document TEST-FR-01.
+Le système doit signaler la contradiction plutôt que choisir un délai arbitraire.
