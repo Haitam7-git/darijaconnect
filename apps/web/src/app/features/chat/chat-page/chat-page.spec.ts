@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Subject } from 'rxjs';
 import { vi } from 'vitest';
-
+import { CHAT_TRANSLATIONS } from '../models/chat-language.model';
 import { ChatPage } from './chat-page';
 import { ChatApi } from '../../../core/services/chat-api';
 import { ChatResponse } from '../models/chat-api.model';
@@ -285,9 +285,7 @@ describe('ChatPage', () => {
   it('should translate the welcome message when switching languages', () => {
     component.setLanguage('ar');
 
-    expect(component.messages()[0].content).toBe(
-      'السلام عليكم! أنا DarijaConnect. كيفاش نقدر نعاونك؟',
-    );
+    expect(component.messages()[0].content).toBe(CHAT_TRANSLATIONS.ar.welcome);
 
     component.setLanguage('fr');
 
@@ -380,5 +378,30 @@ describe('ChatPage', () => {
     fixture.detectChanges();
 
     expect(container.scrollTop).toBe(700);
+  });
+  it('should switch the interface to Darija', () => {
+    component.setLanguage('darija');
+
+    expect(component.language()).toBe('darija');
+    expect(component.messages()[0].content).toBe(CHAT_TRANSLATIONS.darija.welcome);
+    expect(component.direction).toBe('ltr');
+    expect(component.examples.length).toBeGreaterThan(0);
+  });
+  it('should display a Darija language selector', () => {
+    fixture.detectChanges();
+
+    const buttons: HTMLButtonElement[] = Array.from(
+      fixture.nativeElement.querySelectorAll('button'),
+    );
+
+    const darijaButton = buttons.find((button) => button.textContent?.trim() === 'Darija');
+
+    expect(darijaButton).toBeDefined();
+
+    darijaButton?.click();
+    fixture.detectChanges();
+
+    expect(component.language()).toBe('darija');
+    expect(darijaButton?.getAttribute('aria-pressed')).toBe('true');
   });
 });

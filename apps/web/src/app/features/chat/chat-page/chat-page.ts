@@ -18,16 +18,62 @@ interface ChatMessage {
 
 const EXAMPLES = {
   fr: [
-    { icon: 'description', title: 'Acte de naissance', question: 'Comment obtenir mon acte de naissance ?' },
-    { icon: 'flight_takeoff', title: 'Passeport biométrique', question: 'Quels documents faut-il pour un passeport biométrique marocain ?' },
-    { icon: 'location_city', title: 'Lieu de dépôt', question: 'Où effectuer une démarche administrative ?' },
-    { icon: 'badge', title: 'Carte nationale (CNIE)', question: "Comment renouveler ma carte nationale d'identité ?" },
+    {
+      icon: 'description',
+      title: 'Acte de naissance',
+      question: 'Comment obtenir mon acte de naissance ?',
+    },
+    {
+      icon: 'flight_takeoff',
+      title: 'Passeport biométrique',
+      question: 'Quels documents faut-il pour un passeport biométrique marocain ?',
+    },
+    {
+      icon: 'location_city',
+      title: 'Lieu de dépôt',
+      question: 'Où effectuer une démarche administrative ?',
+    },
+    {
+      icon: 'badge',
+      title: 'Carte nationale (CNIE)',
+      question: "Comment renouveler ma carte nationale d'identité ?",
+    },
   ],
   ar: [
     { icon: 'description', title: 'عقد الازدياد', question: 'كيفاش نحصل على عقد الازدياد ديالي؟' },
-    { icon: 'flight_takeoff', title: 'جواز السفر البيومتري', question: 'شنو خاصني باش ندير الباسبور المغربي؟' },
-    { icon: 'location_city', title: 'فين نمشي؟', question: 'فين خاصني نمشي باش نقضي الغرض الإداري؟' },
+    {
+      icon: 'flight_takeoff',
+      title: 'جواز السفر البيومتري',
+      question: 'شنو خاصني باش ندير الباسبور المغربي؟',
+    },
+    {
+      icon: 'location_city',
+      title: 'فين نمشي؟',
+      question: 'فين خاصني نمشي باش نقضي الغرض الإداري؟',
+    },
     { icon: 'badge', title: 'البطاقة الوطنية', question: 'كيفاش نجدد البطاقة الوطنية للتعريف؟' },
+  ],
+  darija: [
+    {
+      icon: 'description',
+      title: "3aqd l'izdiad",
+      question: "Kifach nakhod 3aqd l'izdiad dyali?",
+    },
+    {
+      icon: 'flight_takeoff',
+      title: 'Passport biométrique',
+      question: 'Chno khasni bach ndir passport marocain?',
+    },
+    {
+      icon: 'location_city',
+      title: 'Fin nemchi?',
+      question: 'Fin khasni nemchi bach nqdi gharad idari?',
+    },
+    {
+      icon: 'badge',
+      title: 'Carte nationale (CNIE)',
+      question: 'Kifach njedded la carte nationale dyali?',
+    },
   ],
 } as const;
 
@@ -69,7 +115,9 @@ export class ChatPage {
     // Route is optional to preserve isolated component tests that do not provide a router.
     this.route?.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const lang = params.get('lang');
-      if (lang === 'ar' || lang === 'fr') this.setLanguage(lang);
+      if (lang === 'ar' || lang === 'fr' || lang === 'darija') {
+        this.setLanguage(lang);
+      }
       const prefill = params.get('question');
       if (prefill && prefill.length <= 2000) this.question = prefill;
     });

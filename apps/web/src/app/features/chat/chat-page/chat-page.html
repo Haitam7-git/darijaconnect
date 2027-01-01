@@ -12,7 +12,13 @@
     </nav>
     <p class="sidebar-section-label">{{ language() === 'ar' ? 'التصنيفات الإدارية' : 'CATÉGORIES' }}</p>
     <div class="category-chips"><span>{{ language() === 'ar' ? 'الحالة المدنية' : 'État civil' }}</span><span>{{ language() === 'ar' ? 'السفر والجواز' : 'Voyage' }}</span><span>{{ language() === 'ar' ? 'الهوية' : 'Identité' }}</span></div>
-    <div class="sidebar-bottom"><span>{{ language() === 'ar' ? 'اللغة' : 'Langue' }}</span><div class="language-switcher" role="group" aria-label="Langue de l'interface"><button type="button" [class.active]="language() === 'fr'" [attr.aria-pressed]="language() === 'fr'" (click)="setLanguage('fr')">Français</button><button type="button" [class.active]="language() === 'ar'" [attr.aria-pressed]="language() === 'ar'" (click)="setLanguage('ar')">العربية</button></div><a href="/">{{ language() === 'ar' ? 'العودة للرئيسية' : '← Revenir à l’accueil' }}</a></div>
+    <div class="sidebar-bottom"><span>{{ language() === 'ar' ? 'اللغة' : 'Langue' }}</span><div class="language-switcher" role="group" aria-label="Langue de l'interface"><button type="button" [class.active]="language() === 'fr'" [attr.aria-pressed]="language() === 'fr'" (click)="setLanguage('fr')">Français</button><button type="button" [class.active]="language() === 'ar'" [attr.aria-pressed]="language() === 'ar'" (click)="setLanguage('ar')">العربية</button><button
+      type="button"
+      [class.active]="language() === 'darija'"
+      [attr.aria-pressed]="language() === 'darija'"
+      (click)="setLanguage('darija')"
+    >Darija
+    </button></div><a href="/">{{ language() === 'ar' ? 'العودة للرئيسية' : '← Revenir à l’accueil' }}</a></div>
   </aside>
 
   <div class="chat-workspace">
