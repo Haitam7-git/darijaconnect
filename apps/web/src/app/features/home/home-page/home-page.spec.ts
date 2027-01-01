@@ -24,4 +24,19 @@ describe('HomePage (Stitch layout)', () => {
     fixture.componentInstance.openChat('Question illustrative');
     expect(spy).toHaveBeenCalledWith(['/chat'], {queryParams:{lang:'fr',question:'Question illustrative'}});
   });
+  it('should preserve Darija when navigating to chat', () => {
+    const fixture = TestBed.createComponent(HomePage);
+    const component = fixture.componentInstance;
+    const router = TestBed.inject(Router);
+    const navigateSpy = vi.spyOn(router, 'navigate');
+
+    component.setLanguage('darija');
+    component.openChat();
+
+    expect(navigateSpy).toHaveBeenCalledWith(['/chat'], {
+      queryParams: {
+        lang: 'darija',
+      },
+    });
+  });
 });

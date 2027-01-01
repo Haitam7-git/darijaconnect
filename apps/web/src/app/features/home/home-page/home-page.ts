@@ -128,14 +128,23 @@ export class HomePage {
   readonly guideVisible = signal(true);
   readonly helpOpen = signal(false);
 
-  get t() { return COPY[this.language()]; }
-  get direction(): 'ltr' | 'rtl' { return this.language() === 'fr' ? 'ltr' : 'rtl'; }
+  get t() {
+    return COPY[this.language()];
+  }
+  get direction(): 'ltr' | 'rtl' {
+    return this.language() === 'fr' ? 'ltr' : 'rtl';
+  }
 
-  setLanguage(language: UiLanguage): void { this.language.set(language); }
+  setLanguage(language: UiLanguage): void {
+    this.language.set(language);
+  }
 
   openChat(question?: string): void {
     void this.router.navigate(['/chat'], {
-      queryParams: { lang: this.language() === 'fr' ? 'fr' : 'ar', ...(question ? { question } : {}) },
+      queryParams: {
+        lang: this.language(),
+        ...(question ? { question } : {}),
+      },
     });
   }
 }

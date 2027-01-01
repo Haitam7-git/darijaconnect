@@ -1,4 +1,8 @@
-<div class="landing" [attr.dir]="direction" [attr.lang]="language() === 'fr' ? 'fr' : 'ar'">
+<div
+  class="landing"
+  [attr.dir]="direction"
+  [attr.lang]="language() === 'darija' ? 'ary' : language()"
+>
   <header class="landing-header">
     <a class="brand" routerLink="/" aria-label="DarijaConnect — Accueil">
       <span class="brand-logo" aria-hidden="true">✧</span>
@@ -46,10 +50,37 @@
         <span class="preview-star" aria-hidden="true">✧</span>
         <div class="preview-card">
           <header><b><i></i> Assistant DarijaConnect</b><span>Darija • العربية • Français</span></header>
-          <div class="preview-message">Quels documents faut-il pour une démarche administrative ?</div>
+          <div class="preview-message" [attr.dir]="direction">
+            @switch (language()) {
+              @case ('fr') {
+                Quels documents faut-il pour une démarche administrative ?
+              }
+              @case ('ar') {
+                ما هي الوثائق المطلوبة لإجراء إداري؟
+              }
+              @case ('darija') {
+                شنو هما الوراق اللي خاصني لشي إجراء إداري؟
+              }
+            }
+          </div>
           <div class="preview-answer">
             <p><strong>DarijaConnect</strong></p>
-            <p>Je peux rechercher des références disponibles et vous indiquer si les informations sont insuffisantes.</p>
+            <p [attr.dir]="direction">
+              @switch (language()) {
+                @case ('fr') {
+                  Je peux rechercher des références disponibles et vous indiquer
+                    si les informations sont insuffisantes.
+                }
+                @case ('ar') {
+                  يمكنني البحث عن المراجع المتاحة وتوضيح ما إذا كانت
+                    المعلومات غير كافية.
+                }
+                @case ('darija') {
+                  نقدر نقلب ليك على المراجع المتوفرة ونوضح ليك
+                    إلا كانت المعلومات ما كافياش.
+                }
+              }
+            </p>
             <div class="preview-warning">{{ t.preview }}</div>
             <small>Projet académique • Données de présentation</small>
           </div>
