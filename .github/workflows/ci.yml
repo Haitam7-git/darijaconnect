@@ -15,13 +15,43 @@ permissions:
 
 jobs:
   verify:
-    name: Lint, test and build
+    name: Lint, test, database and build
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
+    timeout-minutes: 20
 
-      - uses: actions/setup-node@v4
+    env:
+      NODE_ENV: test
+      API_PORT: 3000
+      FRONTEND_URL: http://localhost:4200
+      POSTGRES_HOST: localhost
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: darijaconnect
+      POSTGRES_USER: darija_user
+      POSTGRES_PASSWORD: ci_test_password
+      DATABASE_URL: postgresql://darija_user:ci_test_password@localhost:5432/darijaconnect
+      RAG_TEST_DATABASE_URL: postgresql://darija_user:ci_test_password@localhost:5432/darijaconnect_rag_test
+
+    services:
+      postgres:
+        image: pgvector/pgvector:0.8.1-pg17
+        env:
+          POSTGRES_DB: darijaconnect
+          POSTGRES_USER: darija_user
+          POSTGRES_PASSWORD: ci_test_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U darija_user -d darijaconnect"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -29,13 +59,150 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Lint (api + web)
+      - name: Create CI environment file
+        run: |
+          cat > .env <<'EOF'
+          NODE_ENV=test
+          API_PORT=3000
+          FRONTEND_URL=http://localhost:4200
+          POSTGRES_HOST=localhost
+          POSTGRES_PORT=5432
+          POSTGRES_DB=darijaconnect
+          POSTGRES_USER=darija_user
+          POSTGRES_PASSWORD=ci_test_password
+          DATABASE_URL=postgresql://darija_user:ci_test_password@localhost:5432/darijaconnect
+          EOF
+
+      - name: Enable and verify pgvector
+        run: |
+          node --input-type=module <<'NODE'
+          import { Pool } from 'pg';
+
+          const pool = new Pool({
+            connectionString: process.env.DATABASE_URL,
+            connectionTimeoutMillis: 5000,
+          });
+
+          try {
+            await pool.query('CREATE EXTENSION IF NOT EXISTS vector');
+
+            const result = await pool.query(`
+              SELECT extversion
+              FROM pg_extension
+              WHERE extname = 'vector'
+            `);
+
+            if (result.rows.length !== 1) {
+              throw new Error('pgvector extension is unavailable.');
+            }
+
+            console.log(`pgvector ${result.rows[0].extversion} enabled.`);
+          } finally {
+            await pool.end();
+          }
+          NODE
+
+      - name: Apply database migrations
+        run: npm run db:migrate
+
+      - name: Verify database schema
+        run: |
+          node --input-type=module <<'NODE'
+          import { Pool } from 'pg';
+
+          const pool = new Pool({
+            connectionString: process.env.DATABASE_URL,
+          });
+
+          try {
+            const result = await pool.query(`
+              SELECT
+                to_regclass('public.source_document') IS NOT NULL AS source_document,
+                to_regclass('public.document_chunk') IS NOT NULL AS document_chunk,
+                to_regclass('public.ingestion_run') IS NOT NULL AS ingestion_run,
+                to_regclass('public.synthetic_chunks') IS NOT NULL AS synthetic_chunks
+            `);
+
+            const state = result.rows[0];
+
+            if (
+              !state.source_document ||
+              !state.document_chunk ||
+              !state.ingestion_run ||
+              state.synthetic_chunks
+            ) {
+              throw new Error('Unexpected CI database schema.');
+            }
+
+            console.log('[OK] Database schema verified.');
+          } finally {
+            await pool.end();
+          }
+          NODE
+
+      - name: Create isolated RAG integration database
+        run: |
+          node --input-type=module <<'NODE'
+          import { Pool } from 'pg';
+
+          const adminUrl = new URL(process.env.DATABASE_URL);
+          adminUrl.pathname = '/postgres';
+
+          const pool = new Pool({ connectionString: adminUrl.toString() });
+
+          try {
+            const result = await pool.query(
+              'SELECT 1 FROM pg_database WHERE datname = $1',
+              ['darijaconnect_rag_test'],
+            );
+
+            if (result.rowCount === 0) {
+              await pool.query('CREATE DATABASE darijaconnect_rag_test');
+            }
+
+            console.log('[OK] Isolated RAG integration database is ready.');
+          } finally {
+            await pool.end();
+          }
+          NODE
+
+      - name: Enable pgvector and migrate RAG integration database
+        env:
+          DATABASE_URL: ${{ env.RAG_TEST_DATABASE_URL }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { Pool } from 'pg';
+
+          const pool = new Pool({
+            connectionString: process.env.DATABASE_URL,
+          });
+
+          try {
+            await pool.query('CREATE EXTENSION IF NOT EXISTS vector');
+
+            const result = await pool.query(
+              "SELECT extversion FROM pg_extension WHERE extname = 'vector'",
+            );
+
+            if (result.rows[0]?.extversion !== '0.8.1') {
+              throw new Error('Expected pgvector 0.8.1 in RAG test database.');
+            }
+
+            console.log('[OK] pgvector 0.8.1 enabled for RAG integration.');
+          } finally {
+            await pool.end();
+          }
+          NODE
+
+          npm run db:migrate
+
+      - name: Lint (API + web)
         run: npm run lint
 
-      - name: Unit tests (api + web)
+      - name: Unit tests (API + web)
         run: npm test
 
-      - name: API e2e tests
+      - name: API E2E tests (PostgreSQL)
         run: npm run test:e2e
 
       - name: Build NestJS
@@ -73,7 +240,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: '3.12'
           cache: pip
           cache-dependency-path: scripts/l3/requirements.txt
       - name: Install L3 Python dependencies
@@ -100,7 +267,6 @@ jobs:
               assert version == "0.8.1", version
               print("pgvector:", version)
           PYTHON
-
 
       - name: Run L3 unit tests
         run: python -m unittest discover -s scripts/l3/tests -t . -v
