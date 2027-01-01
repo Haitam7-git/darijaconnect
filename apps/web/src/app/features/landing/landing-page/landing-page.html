@@ -1,0 +1,110 @@
+<div class="landing-page" [attr.dir]="t.dir" [attr.lang]="t.lang">
+  <header class="landing-header">
+    <a class="brand" routerLink="/" aria-label="DarijaConnect, accueil">
+      <span class="brand-mark">⌂</span>
+      <span class="brand-copy"><strong>DarijaConnect</strong><small>سول بطريقتك</small></span>
+    </a>
+
+    <nav class="desktop-nav" aria-label="Navigation principale">
+      <a href="#accueil">{{ t.navHome }}</a>
+      <a href="#fonctionnalites">{{ t.navFeatures }}</a>
+      <a href="#comment-ca-marche">{{ t.navHow }}</a>
+    </nav>
+
+    <div class="header-actions">
+      <div class="language-control" role="group" [attr.aria-label]="t.langLabel">
+        <span>{{ t.langLabel }} :</span>
+        <button type="button" [class.active]="language() === 'fr'" (click)="setLanguage('fr')">Français</button>
+        <button type="button" [class.active]="language() === 'ar'" (click)="setLanguage('ar')">العربية</button>
+        <button type="button" [class.active]="language() === 'darija'" (click)="setLanguage('darija')">Darija</button>
+      </div>
+      <button class="subtle-button help-button" type="button" (click)="toggleHelp()" [attr.aria-expanded]="helpOpen()">ⓘ {{ t.help }}</button>
+      <a class="primary-button header-cta" routerLink="/assistant" [queryParams]="openAssistant()">{{ t.primary }}</a>
+    </div>
+  </header>
+
+  @if (helpOpen()) {
+    <section class="landing-help" aria-live="polite">
+      <div><strong>{{ t.helpTitle }}</strong><p>{{ t.help1 }}</p><p>{{ t.help2 }}</p><p>{{ t.help3 }}</p></div>
+      <button type="button" class="subtle-button" (click)="helpOpen.set(false)">{{ t.helpClose }}</button>
+    </section>
+  }
+
+  <main id="accueil">
+    @if (guideOpen()) {
+      <section class="guided-banner">
+        <div><strong>✦ {{ t.guideTitle }}</strong><p>1. {{ t.guide1 }}　2. {{ t.guide2 }}　3. {{ t.guide3 }}</p></div>
+        <button class="subtle-button" type="button" (click)="guideOpen.set(false)">{{ t.guideClose }}</button>
+      </section>
+    }
+
+    <section class="hero-section">
+      <div class="hero-copy">
+        <span class="eyebrow-pill">● {{ t.promise }}</span>
+        <h1>{{ t.headline }}</h1>
+        <p class="hero-subtitle">{{ t.subtitle }}</p>
+        <p class="hero-arabic" dir="rtl">{{ t.tagline }}</p>
+        <div class="hero-buttons">
+          <a class="primary-button" routerLink="/assistant" [queryParams]="openAssistant()">▢ {{ t.primary }}</a>
+          <a class="outline-button" href="#comment-ca-marche">{{ t.secondary }}</a>
+        </div>
+        <p class="reassurance">{{ t.reassurance }}</p>
+      </div>
+
+      <div class="hero-visual" aria-label="Aperçu illustratif de l'assistant">
+        <div class="arch-shape"></div>
+        <div class="sparkle">✧</div>
+        <div class="preview-card">
+          <div class="preview-head"><span><i></i> {{ t.preview }}</span><small>Darija · العربية · Français</small></div>
+          <div class="preview-question">{{ t.previewQuestion }}</div>
+          <div class="preview-answer"><strong>{{ t.previewAnswer }}</strong><div class="preview-lines"><span>✓　{{ t.lang1 }}</span><span>✓　{{ t.lang3 }}</span></div><small>{{ t.previewSource }}</small></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="fonctionnalites" class="section-block benefits-section">
+      <div class="section-heading"><span class="section-eyebrow">{{ t.benefitsEyebrow }}</span><h2>{{ t.benefitsTitle }}</h2></div>
+      <div class="three-cards">
+        <article class="info-card"><span class="feature-icon jade">文</span><h3>{{ t.ben1Title }}</h3><p>{{ t.ben1Body }}</p></article>
+        <article class="info-card"><span class="feature-icon sand">⚑</span><h3>{{ t.ben2Title }}</h3><p>{{ t.ben2Body }}</p></article>
+        <article class="info-card"><span class="feature-icon clay">◈</span><h3>{{ t.ben3Title }}</h3><p>{{ t.ben3Body }}</p></article>
+      </div>
+    </section>
+
+    <section class="section-block language-section">
+      <div class="language-intro"><span class="section-eyebrow">{{ t.langsEyebrow }}</span><h2>{{ t.langsTitle }}</h2><p>{{ t.langsBody }}</p></div>
+      <div class="language-examples">
+        <div class="language-example"><small>{{ t.lang1 }}</small><strong>فين نقدر ناخد شهادة السكنى؟</strong></div>
+        <div class="language-example"><small>{{ t.lang2 }}</small><strong>Chno l-wraq dyal la carte nationale?</strong></div>
+        <div class="language-example"><small>{{ t.lang3 }}</small><strong>ما هي شروط تجديد جواز السفر؟</strong></div>
+        <div class="language-example"><small>{{ t.lang4 }}</small><strong>Comment obtenir mon acte de naissance ?</strong></div>
+      </div>
+    </section>
+
+    <section class="section-block services-section">
+      <div class="section-title-row"><div><span class="section-eyebrow">{{ t.servicesEyebrow }}</span><h2>{{ t.servicesTitle }}</h2></div><a routerLink="/assistant" [queryParams]="openAssistant()">{{ t.servicesCta }} →</a></div>
+      <div class="four-cards">
+        <a class="info-card service-card" routerLink="/assistant" [queryParams]="openAssistant()"><span class="feature-icon">▤</span><h3>{{ t.service1 }}</h3><p>{{ t.service1Body }}</p></a>
+        <a class="info-card service-card" routerLink="/assistant" [queryParams]="openAssistant()"><span class="feature-icon">✈</span><h3>{{ t.service2 }}</h3><p>{{ t.service2Body }}</p></a>
+        <a class="info-card service-card" routerLink="/assistant" [queryParams]="openAssistant()"><span class="feature-icon">▣</span><h3>{{ t.service3 }}</h3><p>{{ t.service3Body }}</p></a>
+        <a class="info-card service-card" routerLink="/assistant" [queryParams]="openAssistant()"><span class="feature-icon">⌂</span><h3>{{ t.service4 }}</h3><p>{{ t.service4Body }}</p></a>
+      </div>
+    </section>
+
+    <section id="comment-ca-marche" class="section-block how-section">
+      <span class="section-eyebrow">{{ t.howEyebrow }}</span><h2>{{ t.howTitle }}</h2>
+      <div class="three-cards steps-cards">
+        <article class="info-card"><small>Étape 1</small><h3>{{ t.step1Title }}</h3><p>{{ t.step1Body }}</p></article>
+        <article class="info-card"><small>Étape 2</small><h3>{{ t.step2Title }}</h3><p>{{ t.step2Body }}</p></article>
+        <article class="info-card"><small>Étape 3</small><h3>{{ t.step3Title }}</h3><p>{{ t.step3Body }}</p></article>
+      </div>
+    </section>
+
+    <section class="trust-section">
+      <div><span class="section-eyebrow">{{ t.trustEyebrow }}</span><h2>{{ t.trustTitle }}</h2><p>{{ t.trustBody }}</p></div>
+      <a class="light-button" routerLink="/assistant" [queryParams]="openAssistant()">{{ t.trustCta }}　→</a>
+    </section>
+  </main>
+
+  <footer class="landing-footer"><strong>DarijaConnect</strong><span>{{ t.footerTagline }}</span><span dir="rtl">الإدارة المغربية، أقرب إليك.</span></footer>
+</div>

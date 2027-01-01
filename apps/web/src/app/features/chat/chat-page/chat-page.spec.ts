@@ -286,7 +286,7 @@ describe('ChatPage', () => {
     component.setLanguage('ar');
 
     expect(component.messages()[0].content).toBe(
-      'السلام عليكم! أنا DarijaConnect. كيفاش نقدر نعاونك؟',
+      'السلام عليكم، مرحبا بك! كيفاش نقدر نعاونك؟',
     );
 
     component.setLanguage('fr');

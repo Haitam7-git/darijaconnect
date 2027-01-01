@@ -1,136 +1,145 @@
+<div class="chat-container" [attr.lang]="language() === 'fr' ? 'fr' : 'ar'" [attr.dir]="isRtl ? 'rtl' : 'ltr'">
+  <aside class="chat-sidebar">
+    <a class="chat-brand" href="/" aria-label="DarijaConnect accueil">
+      <span class="brand-symbol">⌂</span>
+      <span><strong>DarijaConnect</strong><small>سول بطريقتك</small></span>
+    </a>
 
-<div
-  class="chat-container"
-  [attr.lang]="language()"
-  [attr.dir]="language() === 'ar' ? 'rtl' : 'ltr'"
->
-  <!-- Header -->
-  <header class="chat-header">
-    <div class="header-content">
-      <div>
-        <h1>{{ t.title }}</h1>
-        <p>{{ t.subtitle }}</p>
-      </div>
+    <button class="new-chat-button" type="button" (click)="newConversation()" [disabled]="loading()">
+      <span class="material-symbols-outlined">add_comment</span>{{ t.newConversation }}
+    </button>
 
-      <!-- Language selector -->
-      <div
-        class="language-switcher"
-        role="group"
-        aria-label="Langue de l'interface"
-      >
-        <button
-          type="button"
-          [class.active]="language() === 'fr'"
-          [attr.aria-pressed]="language() === 'fr'"
-          (click)="setLanguage('fr')"
-        >
-          FR
+    <div class="sidebar-section">
+      <span class="sidebar-label">{{ t.examples }}</span>
+      @for (example of exampleCards; track example.key) {
+        <button class="sidebar-example" type="button" (click)="selectExample(example.question)" [disabled]="loading()">
+          <span class="material-symbols-outlined">{{ example.icon }}</span>{{ example.label }}
         </button>
+      }
+    </div>
 
-        <button
-          type="button"
-          [class.active]="language() === 'ar'"
-          [attr.aria-pressed]="language() === 'ar'"
-          (click)="setLanguage('ar')"
-        >
-          العربية
-        </button>
+    <div class="sidebar-section categories-section">
+      <span class="sidebar-label">{{ t.categories }}</span>
+      <div class="category-pills"><span>{{ t.categoryCivil }}</span><span>{{ t.categoryTravel }}</span><span>{{ t.categoryIdentity }}</span></div>
+    </div>
+
+    <div class="sidebar-bottom">
+      <span>{{ isRtl ? 'اللغة' : 'Langue' }}</span>
+      <div class="sidebar-language" role="group" aria-label="Langue de l'interface">
+        <button type="button" [class.active]="language() === 'fr'" (click)="setLanguage('fr')">Français</button>
+        <button type="button" [class.active]="language() === 'ar'" (click)="setLanguage('ar')">العربية</button>
+        <button type="button" [class.active]="language() === 'darija'" (click)="setLanguage('darija')">Darija</button>
       </div>
     </div>
-  </header>
+  </aside>
 
-  <!-- Conversation -->
-  <main
-    #messagesContainer
-    class="chat-messages"
-    aria-label="Conversation DarijaConnect"
-    aria-live="polite"
-  >
-    @for (message of messages(); track message.id) {
-      <div
-        class="message"
-        [class.user]="message.role === 'user'"
-        [class.assistant]="message.role === 'assistant'"
-        dir="auto"
-      >
-        <p>{{ message.content }}</p>
-
-        @if (message.status) {
-          <p
-            class="message-status"
-            [class.status-answered]="message.status === 'answered'"
-            [class.status-clarification]="message.status === 'clarification_needed'"
-            [class.status-insufficient]="message.status === 'insufficient_sources'"
-          >
-            {{ statusLabel(message.status) }}
-          </p>
+  <main class="chat-main">
+    <header class="chat-topbar">
+      <a class="mobile-brand" href="/"><span class="brand-symbol">⌂</span><strong>DarijaConnect</strong></a>
+      <div class="chat-topbar-title"><strong>{{ t.subtitle }}</strong><span class="language-tag">✣ Darija / العربية / Français</span></div>
+      <div class="topbar-actions">
+        @if (latestSources().length > 0) {
+          <button class="subtle-button mobile-source-trigger" type="button" (click)="toggleSources()">▤ {{ t.sources }} {{ latestSources().length }}</button>
         }
+        <button class="subtle-button" type="button" (click)="toggleHelp()" [attr.aria-expanded]="helpOpen()">ⓘ {{ t.help }}</button>
+      </div>
+    </header>
 
-        <!-- Source citations -->
-        @if (message.sources?.length) {
-          <div class="sources">
-            <strong>{{ t.sources }}</strong>
+    @if (helpOpen()) {
+      <section class="help-panel" aria-live="polite">
+        <div><strong>{{ t.help }}</strong><p>{{ t.guideText }}</p><button class="text-button" type="button" (click)="reopenGuide()">↻ {{ t.reopenGuide }}</button></div>
+        <button class="icon-button" type="button" (click)="closeHelp()" [attr.aria-label]="t.closeLabel">×</button>
+      </section>
+    }
 
-            @for (
-              source of message.sources;
-              track source.documentId + ':' + source.passageId
-              ) {
-              <a
-                [href]="source.url"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {{ source.title }}
-              </a>
+    @if (guideOpen()) {
+      <section class="guided-intro">
+        <div><strong>{{ t.guideTitle }}</strong><p>{{ t.guideText }}</p></div>
+        <button class="subtle-button" type="button" (click)="closeGuide()">{{ t.guideClose }}</button>
+      </section>
+    }
+
+    <section #messagesContainer class="chat-messages" aria-label="Conversation DarijaConnect" aria-live="polite">
+      @if (!conversationStarted()) {
+        <div class="empty-state">
+          <div class="assistant-mark">✧</div>
+          <h1>{{ t.emptyTitle }}</h1>
+          <p>{{ t.emptyText }}</p>
+          <div class="welcome-language" role="group" aria-label="Langue de réponse">
+            <button type="button" [class.active]="language() === 'fr'" (click)="setLanguage('fr')">Français</button>
+            <button type="button" [class.active]="language() === 'ar'" (click)="setLanguage('ar')">العربية</button>
+            <button type="button" [class.active]="language() === 'darija'" (click)="setLanguage('darija')">الدارجة (Darija)</button>
+          </div>
+          <div class="example-grid">
+            @for (example of exampleCards; track example.key) {
+              <button class="example-card" type="button" (click)="selectExample(example.question)" [disabled]="loading()">
+                <span class="material-symbols-outlined">{{ example.icon }}</span>
+                <span><strong>{{ example.label }}</strong><small>{{ example.question }}</small></span>
+              </button>
             }
           </div>
-        }
+        </div>
+      } @else {
+        <div class="conversation-thread">
+          @for (message of messages().slice(1); track message.id) {
+            <article class="message" [class.user]="message.role === 'user'" [class.assistant]="message.role === 'assistant'" dir="auto">
+              <div class="message-author">{{ message.role === 'user' ? t.youLabel : 'DarijaConnect' }}</div>
+              <p>{{ message.content }}</p>
+              @if (message.status) {
+                <span class="message-status" [class.status-answered]="message.status === 'answered'" [class.status-clarification]="message.status === 'clarification_needed'" [class.status-insufficient]="message.status === 'insufficient_sources'">{{ statusLabel(message.status) }}</span>
+              }
+              @if (message.sources?.length) {
+                <div class="sources"><strong>{{ t.sources }}</strong>
+                  @for (source of message.sources; track source.documentId + ':' + source.passageId) {
+                    <a [href]="source.url" target="_blank" rel="noopener noreferrer">{{ source.title }}</a>
+                  }
+                </div>
+              }
+            </article>
+          }
+          @if (loading()) { <p class="loading-message" role="status">✣ {{ t.loading }}</p> }
+          @if (error()) { <p class="error-message" role="alert">{{ error() }}</p> }
+        </div>
+      }
+    </section>
+
+    @if (!conversationStarted() && (loading() || error())) {
+      <div class="composer-feedback">
+        @if (loading()) { <p class="loading-message" role="status">✣ {{ t.loading }}</p> }
+        @if (error()) { <p class="error-message" role="alert">{{ error() }}</p> }
       </div>
     }
 
-    <!-- Loading indicator -->
-    @if (loading()) {
-      <p
-        class="loading-message"
-        role="status"
-      >
-        {{ t.loading }}
-      </p>
-    }
-
-    <!-- Error message -->
-    @if (error()) {
-      <p
-        class="error-message"
-        role="alert"
-      >
-        {{ t.error }}
-      </p>
-    }
+    <form class="chat-composer" (ngSubmit)="sendMessage()">
+      <label for="chat-question">{{ t.promptLabel }}</label>
+      <textarea id="chat-question" name="question" [(ngModel)]="question" [placeholder]="t.placeholder" maxlength="2000" rows="2" dir="auto" [disabled]="loading()"></textarea>
+      <div class="composer-footer"><span class="input-hint">● {{ t.inputHint }}</span><button class="send-button" type="submit" [disabled]="loading() || !question.trim()"><span>{{ loading() ? '…' : t.send }}</span><span class="material-symbols-outlined">send</span></button></div>
+    </form>
   </main>
 
-  <!-- Message input -->
-  <form
-    class="chat-input"
-    (ngSubmit)="sendMessage()"
-  >
-    <input
-      type="text"
-      name="question"
-      [(ngModel)]="question"
-      [placeholder]="t.placeholder"
-      [attr.aria-label]="t.placeholder"
-      maxlength="2000"
-      dir="auto"
-      autocomplete="off"
-      [disabled]="loading()"
-    />
+  <aside class="sources-panel">
+    <div class="sources-heading"><div><span class="material-symbols-outlined">library_books</span><strong>{{ t.sourcePanelTitle }}</strong></div><span class="sources-count">{{ latestSources().length }}</span></div>
+    @if (latestSources().length === 0) {
+      <p class="sources-empty">{{ t.sourcePanelEmpty }}</p>
+    } @else {
+      <div class="source-list">
+        @for (source of latestSources(); track source.documentId + ':' + source.passageId) {
+          <article class="source-card"><span class="source-kicker">{{ t.sourceKicker }}</span><strong>{{ source.title }}</strong><small>{{ source.documentId }}</small><a [href]="source.url" target="_blank" rel="noopener noreferrer">{{ t.openSource }} ↗</a></article>
+        }
+      </div>
+    }
+    <p class="sources-note">{{ t.sourcePanelNote }}</p>
+  </aside>
 
-    <button
-      type="submit"
-      [disabled]="loading() || !question.trim()"
-    >
-      {{ loading() ? t.loading : t.send }}
-    </button>
-  </form>
+  @if (sourcesSheetOpen()) {
+    <div class="sources-overlay">
+      <section class="sources-sheet" aria-modal="true" role="dialog" aria-label="Sources disponibles">
+        <div class="sheet-heading"><strong>{{ t.sourcePanelTitle }} ({{ latestSources().length }})</strong><button class="icon-button" type="button" (click)="toggleSources()" [attr.aria-label]="t.closeLabel">×</button></div>
+        @for (source of latestSources(); track source.documentId + ':' + source.passageId) {
+          <article class="source-card"><strong>{{ source.title }}</strong><small>{{ source.documentId }}</small><a [href]="source.url" target="_blank" rel="noopener noreferrer">{{ t.openSource }} ↗</a></article>
+        }
+        <p class="sources-note">{{ t.sourcePanelNote }}</p>
+      </section>
+    </div>
+  }
 </div>
