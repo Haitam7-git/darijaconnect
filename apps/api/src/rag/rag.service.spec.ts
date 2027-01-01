@@ -1,3 +1,4 @@
+import { type ConfigService } from '@nestjs/config';
 import { type EmbeddingService } from '../embeddings/embedding.service.js';
 import { type LlmService } from '../llm/llm.service.js';
 import { RagService } from './rag.service.js';
@@ -13,6 +14,10 @@ const vectors = {
 
 const llm = {
   generateGroundedAnswer: vi.fn(),
+};
+
+const config = {
+  get: vi.fn().mockReturnValue(0.5),
 };
 
 const embeddedQuery = {
@@ -56,6 +61,7 @@ describe('RagService', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    config.get.mockReturnValue(0.5);
 
     embeddings.embedQuery.mockResolvedValue(embeddedQuery);
     vectors.findSimilarChunks.mockResolvedValue(retrieved);
@@ -64,6 +70,7 @@ describe('RagService', () => {
       embeddings as unknown as EmbeddingService,
       vectors as unknown as VectorRepository,
       llm as unknown as LlmService,
+      config as unknown as ConfigService,
     );
   });
 
@@ -115,6 +122,52 @@ describe('RagService', () => {
     expect(result.status).toBe('insufficient_sources');
     expect(result.answer).toContain('ما نقدرش');
     expect(result.sources).toEqual([]);
+  });
+
+  it('abstains when every retrieved passage is below the minimum similarity', async () => {
+    vectors.findSimilarChunks.mockResolvedValue(
+      retrieved.map((chunk) => ({ ...chunk, similarity: 0.49 })),
+    );
+
+    const result = await service.answerQuestion('Question non couverte', 'fr');
+
+    expect(result.status).toBe('insufficient_sources');
+    expect(llm.generateGroundedAnswer).not.toHaveBeenCalled();
+  });
+
+  it('passes only relevant passages and accepts the exact threshold boundary', async () => {
+    vectors.findSimilarChunks.mockResolvedValue([
+      { ...retrieved[0], similarity: 0.5 },
+      { ...retrieved[1], similarity: 0.49 },
+    ]);
+
+    llm.generateGroundedAnswer.mockResolvedValue({
+      decision: 'answered',
+      answer: 'Réponse fondée.',
+      citationIds: ['passage-001'],
+    });
+
+    const result = await service.answerQuestion('Question', 'fr');
+
+    expect(result.status).toBe('answered');
+
+    const call = llm.generateGroundedAnswer.mock.calls[0]?.[0];
+    expect(call?.passages.map((passage) => passage.id)).toEqual(['passage-001']);
+  });
+
+  it('respects the configured minimum similarity', async () => {
+    config.get.mockReturnValue(0.9);
+
+    llm.generateGroundedAnswer.mockResolvedValue({
+      decision: 'answered',
+      answer: 'Réponse fondée.',
+      citationIds: ['passage-001'],
+    });
+
+    await service.answerQuestion('Question', 'fr');
+
+    const call = llm.generateGroundedAnswer.mock.calls[0]?.[0];
+    expect(call?.passages.map((passage) => passage.id)).toEqual(['passage-001']);
   });
 
   it('rejects invalid questions before calling external services', async () => {

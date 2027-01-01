@@ -8,7 +8,11 @@ import {
 import { createHash } from 'node:crypto';
 import { EmbeddingService } from '../embeddings/embedding.service.js';
 import type { EmbeddingProfile } from '../embeddings/embedding.types.js';
-import { AuthorizedDocumentFetcher, IngestionFetchError } from './authorized-document-fetcher.js';
+import {
+  AuthorizedDocumentFetcher,
+  IngestionConfigurationError,
+  IngestionFetchError,
+} from './authorized-document-fetcher.js';
 import { HtmlTextExtractor } from './html-text-extractor.js';
 import { IngestionRepository } from './ingestion.repository.js';
 import { TextChunkingService } from './text-chunking.service.js';
@@ -105,6 +109,10 @@ export class IngestionService {
 
   private getSafeErrorCode(error: unknown): string {
     if (error instanceof IngestionFetchError) {
+      return error.code;
+    }
+
+    if (error instanceof IngestionConfigurationError) {
       return error.code;
     }
 

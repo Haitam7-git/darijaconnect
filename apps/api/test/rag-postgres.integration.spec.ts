@@ -1,15 +1,8 @@
 import { ConflictException } from '@nestjs/common';
+import type { ConfigService } from '@nestjs/config';
 import { createHash, randomUUID } from 'node:crypto';
 import { Pool } from 'pg';
-import {
-  afterAll,
-  afterEach,
-  beforeAll,
-  describe,
-  expect,
-  it,
-  vi,
-} from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { DatabaseService } from '../src/database/database.service.js';
 import type { EmbeddingService } from '../src/embeddings/embedding.service.js';
@@ -19,9 +12,7 @@ import { IngestionRepository } from '../src/ingestion/ingestion.repository.js';
 import { RagService } from '../src/rag/rag.service.js';
 import { VectorRepository } from '../src/rag/vector.repository.js';
 
-const integrationSuite = process.env.RAG_TEST_DATABASE_URL
-  ? describe
-  : describe.skip;
+const integrationSuite = process.env.RAG_TEST_DATABASE_URL ? describe : describe.skip;
 
 const TEST_DATABASE_NAME = 'darijaconnect_rag_test';
 
@@ -42,9 +33,7 @@ integrationSuite('RAG PostgreSQL integration', () => {
 
   const documentIds = new Set<string>();
 
-  async function createSource(
-    status: 'approved' | 'pending_review' = 'approved',
-  ): Promise<string> {
+  async function createSource(status: 'approved' | 'pending_review' = 'approved'): Promise<string> {
     if (!pool) throw new Error('PostgreSQL pool is not initialized.');
 
     const id = randomUUID();
@@ -126,9 +115,7 @@ integrationSuite('RAG PostgreSQL integration', () => {
 
     const parsedUrl = new URL(connectionString);
     const hostname = parsedUrl.hostname.replace(/^\[|\]$/g, '').toLowerCase();
-    const databaseName = decodeURIComponent(
-      parsedUrl.pathname.replace(/^\/+/, ''),
-    );
+    const databaseName = decodeURIComponent(parsedUrl.pathname.replace(/^\/+/, ''));
 
     if (
       databaseName !== TEST_DATABASE_NAME ||
@@ -160,10 +147,7 @@ integrationSuite('RAG PostgreSQL integration', () => {
         FROM public.darijaconnect_migrations
         WHERE name = ANY($1::text[])
       `,
-      [[
-        '001_create_document_storage',
-        '002_add_document_chunk_embeddings',
-      ]],
+      [['001_create_document_storage', '002_add_document_chunk_embeddings']],
     );
 
     const appliedMigrations = new Set(migrations.rows.map((row) => row.name));
@@ -190,20 +174,15 @@ integrationSuite('RAG PostgreSQL integration', () => {
     if (!pool) return;
 
     for (const documentId of documentIds) {
-      await pool.query(
-        'DELETE FROM public.ingestion_run WHERE document_id = $1::uuid',
-        [documentId],
-      );
+      await pool.query('DELETE FROM public.ingestion_run WHERE document_id = $1::uuid', [
+        documentId,
+      ]);
 
-      await pool.query(
-        'DELETE FROM public.document_chunk WHERE document_id = $1::uuid',
-        [documentId],
-      );
+      await pool.query('DELETE FROM public.document_chunk WHERE document_id = $1::uuid', [
+        documentId,
+      ]);
 
-      await pool.query(
-        'DELETE FROM public.source_document WHERE id = $1::uuid',
-        [documentId],
-      );
+      await pool.query('DELETE FROM public.source_document WHERE id = $1::uuid', [documentId]);
     }
 
     documentIds.clear();
@@ -371,12 +350,13 @@ integrationSuite('RAG PostgreSQL integration', () => {
       }),
     } as unknown as LlmService;
 
-    const rag = new RagService(embeddingMock, vectors, llmMock);
+    const configMock = {
+      get: vi.fn().mockReturnValue(0.5),
+    } as unknown as ConfigService;
 
-    const answer = await rag.answerQuestion(
-      'Synthetic integration question?',
-      'fr',
-    );
+    const rag = new RagService(embeddingMock, vectors, llmMock, configMock);
+
+    const answer = await rag.answerQuestion('Synthetic integration question?', 'fr');
 
     expect(answer.status).toBe('answered');
     expect(answer.language).toBe('fr');
@@ -387,7 +367,6 @@ integrationSuite('RAG PostgreSQL integration', () => {
     });
     expect(Reflect.get(llmMock, 'generateGroundedAnswer')).toHaveBeenCalledOnce();
   });
-
 
   it('preserves existing chunks when a replacement ingestion fails', async () => {
     if (!pool) throw new Error('PostgreSQL pool is not initialized.');
@@ -490,10 +469,9 @@ integrationSuite('RAG PostgreSQL integration', () => {
       }),
     ).rejects.toThrow('integration rollback sentinel');
 
-    const result = await pool.query(
-      'SELECT id FROM public.source_document WHERE id = $1::uuid',
-      [documentId],
-    );
+    const result = await pool.query('SELECT id FROM public.source_document WHERE id = $1::uuid', [
+      documentId,
+    ]);
 
     expect(result.rowCount).toBe(0);
   });

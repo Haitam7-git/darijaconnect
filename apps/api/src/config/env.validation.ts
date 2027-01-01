@@ -2,6 +2,7 @@ import { plainToInstance } from 'class-transformer';
 import {
   IsEnum,
   IsInt,
+  IsNumber,
   IsOptional,
   IsString,
   IsUrl,
@@ -91,6 +92,11 @@ export class EnvironmentVariables {
   @Min(1000)
   @Max(120000)
   EMBEDDING_TIMEOUT_MS: number = 30000;
+
+  @IsNumber({ allowNaN: false, allowInfinity: false })
+  @Min(0)
+  @Max(1)
+  RAG_MIN_SIMILARITY: number = 0.5;
 
   @IsOptional()
   @IsString()

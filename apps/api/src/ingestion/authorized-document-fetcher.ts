@@ -22,6 +22,14 @@ export class IngestionFetchError extends Error {
   }
 }
 
+export class IngestionConfigurationError extends ServiceUnavailableException {
+  readonly code = 'INGESTION_CONFIGURATION_MISSING';
+
+  constructor() {
+    super('Document ingestion is disabled until its host allowlist is configured.');
+  }
+}
+
 export interface FetchedDocument {
   body: Buffer;
   contentType: string;
@@ -124,9 +132,7 @@ export class AuthorizedDocumentFetcher {
     );
 
     if (allowedHosts.size === 0) {
-      throw new ServiceUnavailableException(
-        'Document ingestion is disabled until its host allowlist is configured.',
-      );
+      throw new IngestionConfigurationError();
     }
 
     const timeoutMs = this.config.get<number>('INGESTION_FETCH_TIMEOUT_MS', DEFAULT_TIMEOUT_MS);

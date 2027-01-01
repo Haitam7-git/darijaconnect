@@ -1,7 +1,10 @@
 import { NotFoundException } from '@nestjs/common';
 import { createHash } from 'node:crypto';
 import { type EmbeddingService } from '../embeddings/embedding.service.js';
-import { type AuthorizedDocumentFetcher } from './authorized-document-fetcher.js';
+import {
+  IngestionConfigurationError,
+  type AuthorizedDocumentFetcher,
+} from './authorized-document-fetcher.js';
 import { type HtmlTextExtractor } from './html-text-extractor.js';
 import { type IngestionRepository } from './ingestion.repository.js';
 import { IngestionService } from './ingestion.service.js';
@@ -120,6 +123,17 @@ describe('IngestionService', () => {
 
     expect(repository.createRun).not.toHaveBeenCalled();
     expect(fetcher.fetchDocument).not.toHaveBeenCalled();
+  });
+
+  it('records missing ingestion configuration separately from embedding failures', async () => {
+    fetcher.fetchDocument.mockRejectedValue(new IngestionConfigurationError());
+
+    await expect(service.ingestAuthorizedDocument(documentId)).rejects.toBeInstanceOf(
+      IngestionConfigurationError,
+    );
+
+    expect(repository.markFailed).toHaveBeenCalledWith(runId, 'INGESTION_CONFIGURATION_MISSING');
+    expect(repository.replaceChunksAndCompleteRun).not.toHaveBeenCalled();
   });
 
   it('marks the run failed when fetching fails', async () => {

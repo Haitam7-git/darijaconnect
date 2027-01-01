@@ -1,4 +1,5 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { EmbeddingService } from '../embeddings/embedding.service.js';
 import { LlmService } from '../llm/llm.service.js';
 import { VectorRepository } from './vector.repository.js';
@@ -23,6 +24,7 @@ export class RagService {
     private readonly embeddings: EmbeddingService,
     private readonly vectors: VectorRepository,
     private readonly llm: LlmService,
+    private readonly config: ConfigService,
   ) {}
 
   async answerQuestion(question: string, language: RagLanguage = 'unknown'): Promise<RagAnswer> {
@@ -35,14 +37,19 @@ export class RagService {
 
     const retrieved = await this.vectors.findSimilarChunks(embeddedQuery, RETRIEVAL_LIMIT);
 
-    if (retrieved.length === 0) {
+    const minimumSimilarity = this.config.get<number>('RAG_MIN_SIMILARITY', 0.5);
+    const relevant = retrieved.filter(
+      (chunk) => Number.isFinite(chunk.similarity) && chunk.similarity >= minimumSimilarity,
+    );
+
+    if (relevant.length === 0) {
       return this.insufficientSources(language);
     }
 
     const generated = await this.llm.generateGroundedAnswer({
       question: normalizedQuestion,
       language,
-      passages: retrieved.map((chunk) => ({
+      passages: relevant.map((chunk) => ({
         id: chunk.chunkId,
         title: chunk.sourceTitle,
         organization: chunk.organization,
@@ -55,7 +62,7 @@ export class RagService {
       return this.insufficientSources(language);
     }
 
-    const retrievedById = new Map(retrieved.map((chunk) => [chunk.chunkId, chunk]));
+    const retrievedById = new Map(relevant.map((chunk) => [chunk.chunkId, chunk]));
 
     const sources = generated.citationIds.map((citationId) => {
       const chunk = retrievedById.get(citationId);

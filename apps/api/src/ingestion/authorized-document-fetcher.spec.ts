@@ -6,6 +6,7 @@ import type { RequestOptions } from 'node:https';
 import { ConfigService } from '@nestjs/config';
 import {
   AuthorizedDocumentFetcher,
+  IngestionConfigurationError,
   type SecureHttpsRequester,
   IngestionFetchError,
   isPublicUnicastAddress,
@@ -108,6 +109,22 @@ function createHarness(
 }
 
 describe('AuthorizedDocumentFetcher', () => {
+  it('reports a typed error when the ingestion host allowlist is missing', async () => {
+    const { fetcher, requestMock } = createHarness([], [{ address: '8.8.8.8', family: 4 }], {
+      INGESTION_ALLOWED_HOSTS: '',
+    });
+
+    const error = await fetcher
+      .fetchDocument('https://official.example/page')
+      .catch((caught) => caught);
+
+    expect(error).toBeInstanceOf(IngestionConfigurationError);
+    expect(error).toMatchObject({
+      code: 'INGESTION_CONFIGURATION_MISSING',
+    });
+    expect(requestMock).not.toHaveBeenCalled();
+  });
+
   it('fetches allowlisted HTTPS content using a connection-time DNS lookup', async () => {
     const { fetcher, requestMock, resolverMock } = createHarness([
       {
