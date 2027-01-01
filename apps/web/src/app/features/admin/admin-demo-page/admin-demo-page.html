@@ -1,0 +1,37 @@
+<div class="admin-layout">
+  <aside class="admin-sidebar" [class.open]="menuOpen()">
+    <a href="/" class="admin-brand"><span class="admin-logo">▦</span><span><strong>DarijaConnect</strong><small>ADMINISTRATION</small></span></a>
+    <p class="group-label">ESPACE DE GESTION</p>
+    <nav aria-label="Sections du tableau de bord">@for (tab of tabs; track tab.key) {<button type="button" (click)="select(tab.key)" [class.selected]="activeTab() === tab.key"><span>{{ tab.icon }}</span>{{ tab.title }}</button>}</nav>
+    <div class="environment-box"><strong>Environnement <span>Démo</span></strong><p>Présentation interactive. Les actions administrateur ne sont pas reliées à un backend authentifié.</p></div>
+  </aside>
+  <div class="admin-main">
+    <header class="admin-header"><button class="menu-trigger" type="button" (click)="menuOpen.set(true)" aria-label="Menu">☰</button><div><small>DarijaConnect / {{ sectionTitle }}</small><strong>Console d'administration</strong></div><div class="admin-header-actions"><span>● Interface de démonstration</span><a href="/">Accueil ↗</a></div></header>
+    <main class="admin-content"><div class="admin-intro"><div><span class="eyebrow">PILOTAGE DE LA PLATEFORME</span><h1>{{ sectionTitle }}</h1><p>{{ activeTab() === 'overview' ? "Suivez l'activité, les sources et la qualité des réponses de l'assistant." : 'Version de présentation : accès aux données publiques approuvées uniquement.' }}</p></div><div class="date-label">Prototype académique</div></div>
+      <div class="notice" role="status"><b>ⓘ Périmètre de démonstration :</b> l'authentification, le suivi des conversations, les statistiques d'usage et les actions administrateur ne sont pas disponibles. Seules les sources publiques approuvées sont consultées via l'API réelle.</div>
+      @if (activeTab() === 'overview') {
+        <section class="metrics">
+          <article class="metric"><small>Conversations</small><strong>—</strong><p>Pas de collecte ni de statistiques connectées</p><span class="metric-icon">▣</span></article>
+          <article class="metric"><small>Réponses avec références</small><strong>—</strong><p>Indicateur non mesuré</p><span class="metric-icon">✓</span></article>
+          <article class="metric"><small>Sources approuvées (API publique)</small><strong>{{ sourceCount() === null ? '—' : sourceCount() }}</strong><p>{{ loading() ? 'Chargement…' : apiError() ? 'API indisponible' : 'Données publiques réelles' }}</p><span class="metric-icon">▤</span></article>
+          <article class="metric"><small>Retours utilisateurs</small><strong>—</strong><p>Module non intégré</p><span class="metric-icon">★</span></article>
+        </section>
+        <section class="panel activity"><div class="panel-heading"><div><h2>Activité des conversations</h2><p>Les métriques nécessitent un backend d'analytics conforme à la protection des données.</p></div><button (click)="select('conversations')" type="button">Voir les conversations ↗</button></div><div class="empty-activity">Aucune donnée collectée pour cette démonstration.</div></section>
+        <section class="panel"><div class="panel-heading"><div><h2>Sources récemment approuvées</h2><p>Liste publique reçue de NestJS</p></div><button type="button" (click)="select('sources')">Voir les sources ↗</button></div>@if (sourceItems().length) {<div class="list-mini">@for (item of sourceItems().slice(0,4); track item.id) {<p><strong>{{ item.title }}</strong><span>{{ item.organization }}</span></p>}</div>} @else {<p class="panel-empty">{{ loading() ? 'Chargement...' : 'Aucune source publiée.' }}</p>}</section>
+      }
+      @if (activeTab() === 'sources') {
+        <section class="panel"><div class="panel-heading"><div><h2>Bibliothèque des sources</h2><p>Sources officiellement approuvées par le backend — consultation en lecture seule</p></div><a href="/sources">Catalogue public ↗</a></div><label class="search-label" for="admin-search">Rechercher une source</label><input id="admin-search" class="source-search" type="search" placeholder="Titre ou organisation..." [value]="searchText()" (input)="searchText.set($any($event.target).value)"/>
+          @if (loading()){<p class="panel-empty">Chargement...</p>}
+          @else if (apiError()){<p class="panel-empty error">API indisponible. <button type="button" (click)="loadPublicSources()">Réessayer</button></p>}
+          @else if (!visibleSources.length){<p class="panel-empty">Aucune source approuvée disponible.</p>}
+          @else {<div class="table-scroller"><table><thead><tr><th>Source</th><th>Organisation</th><th>Langue</th><th>Consultation</th></tr></thead><tbody>@for (s of visibleSources;track s.id) {<tr><td>{{ s.title }}</td><td>{{ s.organization }}</td><td>{{ s.language }}</td><td><button type="button" (click)="selectedSource.set(s)">Détails</button></td></tr>}</tbody></table></div>}
+        </section>
+      }
+      @if (activeTab() === 'conversations'){<section class="panel placeholder"><h2>Historique des conversations</h2><p>Non connecté : aucune conversation personnelle n'est collectée ni affichée. Cette fonctionnalité nécessitera une base légale, une authentification et des contrôles d'accès.</p></section>}
+      @if (activeTab() === 'feedback'){<section class="panel placeholder"><h2>Retours utilisateurs</h2><p>Fonctionnalité prévue, mais pas encore implémentée avec API sécurisée. Aucun retour fictif n'est présenté comme réel.</p></section>}
+      @if (activeTab() === 'rag'){<section class="panel"><h2>Supervision du pipeline RAG</h2><p>La chaîne technique existe dans le backend et le prototype, mais cet écran n'est pas connecté à une API de télémétrie.</p><div class="rag-grid">@for (step of ['Ingestion des documents','Embeddings multilingues','PostgreSQL + pgvector','Génération et contrôle des réponses'];track step){<div><strong>{{ step }}</strong><span>État non mesuré</span></div>}</div><h3>Contrôles à surveiller</h3><p>Similarité minimale, fidélité des citations, contradictions, abstention lorsque les sources sont insuffisantes.</p></section>}
+      @if (activeTab() === 'settings'){<section class="panel placeholder"><h2>Configuration</h2><p>Les secrets, les rôles et les préférences d'administration ne peuvent pas être modifiés dans une interface de démonstration publique.</p><p>Un panneau sécurisé nécessitera un backend RBAC, une authentification et un journal d'audit.</p></section>}
+    </main><footer class="admin-footer">© DarijaConnect — Démonstration académique · Aucune action administrateur exécutée</footer>
+  </div>
+  @if (selectedSource()) {<div class="modal-backdrop"><section class="detail-dialog" role="dialog" aria-modal="true" aria-label="Détails de la source"><button type="button" class="close" (click)="selectedSource.set(null)" aria-label="Fermer">×</button><h2>{{ selectedSource()!.title }}</h2><p><strong>Organisation :</strong> {{ selectedSource()!.organization }}</p><p><strong>Langue :</strong> {{ selectedSource()!.language }}</p><p><strong>Version :</strong> {{ selectedSource()!.version }}</p><a [href]="selectedSource()!.url" target="_blank" rel="noopener noreferrer">Consulter la source ↗</a></section></div>}
+</div>

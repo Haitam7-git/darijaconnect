@@ -1,1 +1,18 @@
-/* You can add global styles to this file, and also import other style files */
+/* DarijaConnect: palette transcribed from the five supplied Stitch HTML files. */
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap');
+:root {
+  --dc-green:#124F43;
+  --dc-ink:#192522;
+  --dc-ivory:#F8F5EE;
+  --dc-sand:#EAE2D3;
+  --dc-jade:#A8C7B7;
+  --dc-coral:#C56B4D;
+  --dc-outline:#DDD5C8;
+  --dc-font:Inter,Arial,sans-serif;
+  --dc-arabic:'IBM Plex Sans Arabic',Tahoma,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--dc-ink);background:var(--dc-ivory);font-family:var(--dc-font)}
+button,input,textarea,select{font:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #d5a84f;outline-offset:3px}

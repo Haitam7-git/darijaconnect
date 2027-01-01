@@ -1,136 +1,71 @@
-
-<div
-  class="chat-container"
-  [attr.lang]="language()"
-  [attr.dir]="language() === 'ar' ? 'rtl' : 'ltr'"
->
-  <!-- Header -->
-  <header class="chat-header">
-    <div class="header-content">
-      <div>
-        <h1>{{ t.title }}</h1>
-        <p>{{ t.subtitle }}</p>
-      </div>
-
-      <!-- Language selector -->
-      <div
-        class="language-switcher"
-        role="group"
-        aria-label="Langue de l'interface"
-      >
-        <button
-          type="button"
-          [class.active]="language() === 'fr'"
-          [attr.aria-pressed]="language() === 'fr'"
-          (click)="setLanguage('fr')"
-        >
-          FR
-        </button>
-
-        <button
-          type="button"
-          [class.active]="language() === 'ar'"
-          [attr.aria-pressed]="language() === 'ar'"
-          (click)="setLanguage('ar')"
-        >
-          العربية
-        </button>
-      </div>
+<div class="chat-container" [attr.lang]="language()" [attr.dir]="direction">
+  <aside class="chat-sidebar" [class.open]="sidebarOpen()">
+    <div class="sidebar-brand"><a href="/" class="brand" aria-label="Retour à l'accueil"><span class="brand-logo" aria-hidden="true">✧</span><span><strong>DarijaConnect</strong><small>{{ language() === 'ar' ? 'الإدارة المغربية، أقرب إليك' : 'سول بطريقتك' }}</small></span></a>
+      <button class="sidebar-close" type="button" (click)="sidebarOpen.set(false)" aria-label="Fermer le menu">×</button>
     </div>
-  </header>
+    <button class="new-chat-btn" type="button" (click)="newConversation()"><span aria-hidden="true">✎</span> {{ language() === 'ar' ? 'محادثة جديدة' : 'Nouvelle conversation' }}</button>
+    <p class="sidebar-section-label">{{ language() === 'ar' ? 'أمثلة توضيحية' : 'EXEMPLES' }}</p>
+    <nav class="sidebar-examples" aria-label="Exemples de questions">
+      @for (item of examples; track item.title) {
+        <button type="button" (click)="chooseExample(item.question)"><span class="small-icon" aria-hidden="true">✧</span> {{ item.title }}</button>
+      }
+    </nav>
+    <p class="sidebar-section-label">{{ language() === 'ar' ? 'التصنيفات الإدارية' : 'CATÉGORIES' }}</p>
+    <div class="category-chips"><span>{{ language() === 'ar' ? 'الحالة المدنية' : 'État civil' }}</span><span>{{ language() === 'ar' ? 'السفر والجواز' : 'Voyage' }}</span><span>{{ language() === 'ar' ? 'الهوية' : 'Identité' }}</span></div>
+    <div class="sidebar-bottom"><span>{{ language() === 'ar' ? 'اللغة' : 'Langue' }}</span><div class="language-switcher" role="group" aria-label="Langue de l'interface"><button type="button" [class.active]="language() === 'fr'" [attr.aria-pressed]="language() === 'fr'" (click)="setLanguage('fr')">Français</button><button type="button" [class.active]="language() === 'ar'" [attr.aria-pressed]="language() === 'ar'" (click)="setLanguage('ar')">العربية</button><button
+      type="button"
+      [class.active]="language() === 'darija'"
+      [attr.aria-pressed]="language() === 'darija'"
+      (click)="setLanguage('darija')"
+    >Darija
+    </button></div><a href="/">{{ language() === 'ar' ? 'العودة للرئيسية' : '← Revenir à l’accueil' }}</a></div>
+  </aside>
 
-  <!-- Conversation -->
-  <main
-    #messagesContainer
-    class="chat-messages"
-    aria-label="Conversation DarijaConnect"
-    aria-live="polite"
-  >
-    @for (message of messages(); track message.id) {
-      <div
-        class="message"
-        [class.user]="message.role === 'user'"
-        [class.assistant]="message.role === 'assistant'"
-        dir="auto"
-      >
-        <p>{{ message.content }}</p>
+  <div class="chat-workspace">
+    <header class="chat-header">
+      <div class="chat-header-heading"><button type="button" class="mobile-menu" (click)="sidebarOpen.set(true)" aria-label="Ouvrir le menu">☰</button><strong>{{ language() === 'ar' ? 'المساعد الإداري' : 'Assistant administratif' }}</strong><span class="header-pill">✧ Darija / العربية / Français</span></div>
+      <div class="chat-header-actions"><span class="header-slogan">{{ language() === 'ar' ? 'سول بطريقتك، وفهم الإجراءات بسهولة.' : '' }}</span><button type="button" (click)="helpOpen.set(true)">? {{ language() === 'ar' ? 'مساعدة' : 'Aide' }}</button><button class="mobile-sources" type="button" (click)="mobileSourcesOpen.set(true)">{{ language() === 'ar' ? 'المصادر' : 'Sources' }} ({{ latestSources().length }})</button></div>
+    </header>
 
-        @if (message.status) {
-          <p
-            class="message-status"
-            [class.status-answered]="message.status === 'answered'"
-            [class.status-clarification]="message.status === 'clarification_needed'"
-            [class.status-insufficient]="message.status === 'insufficient_sources'"
-          >
-            {{ statusLabel(message.status) }}
-          </p>
+    <section class="chat-body">
+      @if (guideVisible()) {
+        <div class="chat-guide"><div><strong>{{ language() === 'ar' ? 'أول زيارة؟ 3 خطوات بسيطة:' : 'Première visite ? Comment ça marche en 3 étapes :' }}</strong><p>{{ language() === 'ar' ? '1. اكتب سؤالك في الأسفل • 2. اضغط على إرسال • 3. تحقق من المصادر.' : '1. Écrivez votre question en bas • 2. Appuyez sur « Envoyer » • 3. Vérifiez les sources affichées.' }}</p></div><button type="button" (click)="guideVisible.set(false)">{{ language() === 'ar' ? 'فهمت، إغلاق' : "J'ai compris, fermer" }}</button></div>
+      }
+      <div class="chat-messages" #messagesContainer aria-live="polite" aria-label="Conversation DarijaConnect">
+        @if (!hasConversation) {
+          <section class="empty-state">
+            <div class="welcome-icon" aria-hidden="true">✧</div>
+            <h1>{{ language() === 'ar' ? 'السلام عليكم، مرحبا بك' : 'Salam ! مرحبا بك' }}</h1>
+            <p>{{ language() === 'ar' ? 'اكتب سؤالك في الأسفل بطريقتك، أو اختر نموذجاً توضيحياً لتشاهد كيف يجيبك المساعد.' : 'Posez votre question ci-dessous dans vos propres mots, ou cliquez sur un exemple de question.' }}</p>
+            <div class="inline-lang" role="group" aria-label="Langue"><button type="button" (click)="setLanguage('fr')" [class.active]="language() === 'fr'">Français</button><button type="button" (click)="setLanguage('ar')" [class.active]="language() === 'ar'">العربية</button><button type="button" (click)="setLanguage('ar')">الدارجة</button></div>
+            <div class="suggestions">@for (item of examples; track item.title) {<button type="button" (click)="chooseExample(item.question)"><span aria-hidden="true">✦</span><strong>{{ item.title }}</strong><small>{{ item.question }}</small></button>}</div>
+          </section>
         }
-
-        <!-- Source citations -->
-        @if (message.sources?.length) {
-          <div class="sources">
-            <strong>{{ t.sources }}</strong>
-
-            @for (
-              source of message.sources;
-              track source.documentId + ':' + source.passageId
-              ) {
-              <a
-                [href]="source.url"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {{ source.title }}
-              </a>
-            }
+        @for (message of messages(); track message.id) {
+          <div class="message" [class.user]="message.role === 'user'" [class.assistant]="message.role === 'assistant'" [class.welcome]="!hasConversation && message.role === 'assistant'" dir="auto">
+            @if (message.role === 'assistant' && hasConversation) { <div class="message-brand"><span>✧</span> DarijaConnect</div> }
+            <p class="message-text">{{ message.content }}</p>
+            @if (message.status) {<p class="message-status" [class.status-answered]="message.status === 'answered'" [class.status-clarification]="message.status === 'clarification_needed'" [class.status-insufficient]="message.status === 'insufficient_sources'">{{ statusLabel(message.status) }}</p>}
+            @if (message.sources?.length) { <div class="sources"><strong>{{ t.sources }}</strong>@for (source of message.sources; track source.documentId + ':' + source.passageId) {<a [href]="source.url" target="_blank" rel="noopener noreferrer">{{ source.title }}</a>}</div> }
           </div>
         }
+        @if (loading()) {<p class="loading-message" role="status">{{ t.loading }}</p>}
+        @if (error()) {<p class="error-message" role="alert">{{ t.error }}</p>}
       </div>
-    }
+    </section>
 
-    <!-- Loading indicator -->
-    @if (loading()) {
-      <p
-        class="loading-message"
-        role="status"
-      >
-        {{ t.loading }}
-      </p>
-    }
+    <footer class="chat-input-wrap"><form class="chat-input" (ngSubmit)="sendMessage()"><label class="sr-only" for="question-input">{{ t.placeholder }}</label><input id="question-input" type="text" name="question" [(ngModel)]="question" [placeholder]="t.placeholder" [attr.aria-label]="t.placeholder" maxlength="2000" dir="auto" autocomplete="off" [disabled]="loading()"/><button type="submit" [disabled]="loading() || !question.trim()">{{ loading() ? t.loading : t.send }} <span aria-hidden="true">➤</span></button></form><small>{{ language() === 'ar' ? 'تقدر تسول بالدارجة أو العربية أو الفرنسية. ما تكتبش معلومات شخصية.' : 'Darija, arabe ou français acceptés. Évitez les informations personnelles.' }}</small></footer>
+  </div>
 
-    <!-- Error message -->
-    @if (error()) {
-      <p
-        class="error-message"
-        role="alert"
-      >
-        {{ t.error }}
-      </p>
-    }
-  </main>
+  <aside class="reference-panel" [class.open]="mobileSourcesOpen()">
+    <header><strong>{{ language() === 'ar' ? 'المصادر والمراجع' : 'Sources de référence' }}</strong><button type="button" class="explain" (click)="sourcesExplanationOpen.set(!sourcesExplanationOpen())">{{ language() === 'ar' ? 'توضيح' : 'Explication' }}</button><span class="sources-count">{{ latestSources().length }}</span><button type="button" class="mobile-close" (click)="mobileSourcesOpen.set(false)" aria-label="Fermer les sources">×</button></header>
+    @if (sourcesExplanationOpen()) {<div class="sources-explanation">{{ language() === 'ar' ? 'كنعرضو غير المراجع اللي رجعتها API. وجود رابط ما كيعنيش بالضرورة أن المعلومة تأكدات.' : 'Seules les références renvoyées par l’API sont affichées. Un lien vers un portail ne suffit pas à valider une procédure précise.' }}</div>}
+    @if (latestSources().length) {
+      <div class="source-cards">@for (source of latestSources(); track source.documentId + ':' + source.passageId){<article class="source-card"><span class="source-type">{{ language() === 'ar' ? 'مرجع مسترجع' : 'Référence récupérée' }}</span><h3>{{ source.title }}</h3><small>{{ source.documentId }}</small><a [href]="source.url" target="_blank" rel="noopener noreferrer">{{ language() === 'ar' ? 'فتح المرجع' : 'Consulter la référence' }} ↗</a></article>}</div>
+    } @else {<div class="empty-sources"><span aria-hidden="true">▤</span><h3>{{ language() === 'ar' ? 'ما كاين حتى مرجع دابا' : 'Aucune source disponible' }}</h3><p>{{ language() === 'ar' ? 'إلا جاوب المساعد بلا مصادر كافية، ما كنخترعوش الروابط.' : 'Les références apparaîtront ici uniquement si le backend renvoie des sources fiables.' }}</p><a href="/sources">{{ language() === 'ar' ? 'شوف المصادر المصادق عليها' : 'Voir les sources approuvées' }}</a></div>}
+    <p class="source-disclaimer">{{ language() === 'ar' ? 'مشروع جامعي مستقل وماشي خدمة إدارية رسمية.' : 'Prototype académique indépendant — aucune démarche officielle n’est effectuée ici.' }}</p>
+  </aside>
 
-  <!-- Message input -->
-  <form
-    class="chat-input"
-    (ngSubmit)="sendMessage()"
-  >
-    <input
-      type="text"
-      name="question"
-      [(ngModel)]="question"
-      [placeholder]="t.placeholder"
-      [attr.aria-label]="t.placeholder"
-      maxlength="2000"
-      dir="auto"
-      autocomplete="off"
-      [disabled]="loading()"
-    />
-
-    <button
-      type="submit"
-      [disabled]="loading() || !question.trim()"
-    >
-      {{ loading() ? t.loading : t.send }}
-    </button>
-  </form>
+  @if (sidebarOpen() || mobileSourcesOpen()) {<button type="button" class="mobile-overlay" aria-label="Fermer le panneau" (click)="sidebarOpen.set(false); mobileSourcesOpen.set(false)"></button>}
+  @if (helpOpen()) {<div class="modal-shade"><section role="dialog" aria-modal="true" aria-label="Aide" class="help-modal"><div class="modal-title"><h2>{{ language() === 'ar' ? 'مساعدة — كيفاش تستعمل المساعد؟' : 'Aide — Comment utiliser l’assistant ?' }}</h2><button type="button" (click)="helpOpen.set(false)" aria-label="Fermer">×</button></div><ol><li>{{ language() === 'ar' ? 'كتب سؤالك فالخانة اللي لتحت.' : 'Saisissez votre question dans le champ en bas.' }}</li><li>{{ language() === 'ar' ? 'محادثة جديدة كتبدا الموضوع من الأول.' : '« Nouvelle conversation » réinitialise le chat.' }}</li><li>{{ language() === 'ar' ? 'راجع المصادر إلا كانت متوفرة.' : 'Consultez les sources si elles sont présentes.' }}</li></ol><button type="button" class="close-help" (click)="helpOpen.set(false)">{{ language() === 'ar' ? 'فهمت' : 'Fermer' }}</button></section></div>}
 </div>
