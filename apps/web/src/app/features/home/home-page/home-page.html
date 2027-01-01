@@ -1,0 +1,112 @@
+<div class="landing" [attr.dir]="direction" [attr.lang]="language() === 'fr' ? 'fr' : 'ar'">
+  <header class="landing-header">
+    <a class="brand" routerLink="/" aria-label="DarijaConnect — Accueil">
+      <span class="brand-logo" aria-hidden="true">✧</span>
+      <span><strong>DarijaConnect</strong><small>دارجة كونيكت</small></span>
+    </a>
+    <nav class="main-links" aria-label="Navigation principale">
+      <a href="#accueil">{{ t.home }}</a><a href="#fonctionnalites">{{ t.features }}</a><a href="#comment-ca-marche">{{ t.how }}</a>
+    </nav>
+    <div class="header-actions">
+      <div class="language-control" role="group" aria-label="Langue">
+        <span class="language-caption">Langue :</span>
+        <button type="button" [class.selected]="language() === 'fr'" (click)="setLanguage('fr')">Français</button>
+        <button type="button" [class.selected]="language() === 'ar'" (click)="setLanguage('ar')">العربية</button>
+        <button type="button" [class.selected]="language() === 'darija'" (click)="setLanguage('darija')">Darija</button>
+      </div>
+      <button type="button" class="btn btn-ghost help-control" (click)="helpOpen.set(true)"><span aria-hidden="true">?</span> {{ t.help }}</button>
+      <button type="button" class="btn btn-primary top-cta" (click)="openChat()">{{ t.ask }}</button>
+    </div>
+  </header>
+
+  @if (guideVisible()) {
+    <section class="first-guide" aria-label="Guide première visite">
+      <div><strong>👋 {{ t.firstTitle }}</strong>
+        <ol>@for (step of t.firstSteps; track step; let i = $index) { <li><b>{{ i + 1 }}.</b> {{ step }}</li> }</ol>
+      </div>
+      <button type="button" class="btn btn-white" (click)="guideVisible.set(false)">{{ t.close }}</button>
+    </section>
+  }
+
+  <main id="accueil">
+    <section class="hero zellige-grid-bg">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="eyebrow-dot"></span>{{ t.kicker }}</div>
+        <h1>{{ t.title }}</h1>
+        <p class="hero-description">{{ t.subtitle }}</p>
+        <p class="darija-line" lang="ary" dir="rtl">{{ t.arabicTag }}</p>
+        <div class="hero-actions">
+          <button type="button" class="btn btn-primary btn-lg" (click)="openChat()"><span aria-hidden="true">▢</span> {{ t.ask }}</button>
+          <a class="btn btn-white btn-lg" href="#comment-ca-marche">{{ t.how }} ?</a>
+        </div>
+        <p class="hero-footnote">{{ t.free }}</p>
+      </div>
+      <div class="hero-preview" aria-label="Aperçu illustratif de l'interface">
+        <div class="decor-arc"></div>
+        <span class="preview-star" aria-hidden="true">✧</span>
+        <div class="preview-card">
+          <header><b><i></i> Assistant DarijaConnect</b><span>Darija • العربية • Français</span></header>
+          <div class="preview-message">Quels documents faut-il pour une démarche administrative ?</div>
+          <div class="preview-answer">
+            <p><strong>DarijaConnect</strong></p>
+            <p>Je peux rechercher des références disponibles et vous indiquer si les informations sont insuffisantes.</p>
+            <div class="preview-warning">{{ t.preview }}</div>
+            <small>Projet académique • Données de présentation</small>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section features" id="fonctionnalites">
+      <p class="section-kicker">{{ t.learn }}</p><h2>{{ t.learnTitle }}</h2>
+      <div class="features-grid">
+        @for (item of t.featuresCards; track item.title) {
+          <article class="feature-card"><span class="feature-icon" aria-hidden="true">✧</span><h3>{{ item.title }}</h3><p>{{ item.text }}</p></article>
+        }
+      </div>
+    </section>
+
+    <section class="section multilingual">
+      <div><p class="section-kicker">{{ t.multilingual }}</p><h2>{{ t.multilingualTitle }}</h2><p>{{ t.multilingualDesc }}</p></div>
+      <div class="language-examples">
+        <div><small>Darija</small><strong lang="ary" dir="rtl">فين نقدر ناخد شهادة السكنى؟</strong></div>
+        <div><small>Darija (latin)</small><strong>Chno l-wraq dyal la carte nationale?</strong></div>
+        <div><small>Français</small><strong>Comment obtenir mon acte de naissance ?</strong></div>
+      </div>
+    </section>
+
+    <section class="section services" id="services">
+      <p class="section-kicker">{{ t.serviceTitle }}</p><h2>{{ t.serviceSubtitle }}</h2>
+      <div class="services-grid">
+        @for (item of t.services; track item.title) {
+          <button type="button" class="service-card" (click)="openChat(item.question)">
+            <span class="service-icon" aria-hidden="true">✦</span><strong>{{ item.title }}</strong><small>{{ item.desc }}</small><span class="service-arrow" aria-hidden="true">↗</span>
+          </button>
+        }
+      </div>
+    </section>
+
+    <section class="section how" id="comment-ca-marche">
+      <p class="section-kicker">{{ t.how }}</p><h2>{{ t.howTitle }}</h2>
+      <div class="steps-grid">
+        @for (step of t.steps; track step.title; let i = $index) {
+          <article><span class="step-index">0{{ i + 1 }}</span><h3>{{ step.title }}</h3><p>{{ step.text }}</p></article>
+        }
+      </div>
+      <div class="trust-note"><span aria-hidden="true">ⓘ</span><p>{{ t.disclaimer }}</p></div>
+      <button type="button" class="btn btn-primary btn-lg" (click)="openChat()">{{ t.ask }} <span aria-hidden="true">↗</span></button>
+    </section>
+  </main>
+
+  <footer class="landing-footer"><div><strong>DarijaConnect</strong> — Projet de fin d'année 5DDSIR</div><p>{{ t.disclaimer }}</p></footer>
+
+  @if (helpOpen()) {
+    <div class="dialog-backdrop" role="presentation">
+      <section role="dialog" aria-modal="true" [attr.aria-label]="t.helpTitle" class="help-dialog">
+        <div class="dialog-heading"><h2>{{ t.helpTitle }}</h2><button type="button" class="icon-button" aria-label="Fermer" (click)="helpOpen.set(false)">×</button></div>
+        <ol>@for (item of t.helpLines; track item) { <li>{{ item }}</li> }</ol>
+        <button type="button" class="btn btn-primary" (click)="helpOpen.set(false)">{{ t.close }}</button>
+      </section>
+    </div>
+  }
+</div>
