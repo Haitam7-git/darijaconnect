@@ -152,7 +152,7 @@ describe('RagService', () => {
     expect(result.status).toBe('answered');
 
     const call = llm.generateGroundedAnswer.mock.calls[0]?.[0];
-    expect(call?.passages.map((passage) => passage.id)).toEqual(['passage-001']);
+    expect(call?.passages.map((passage: { id: string }) => passage.id)).toEqual(['passage-001']);
   });
 
   it('respects the configured minimum similarity', async () => {
@@ -167,7 +167,7 @@ describe('RagService', () => {
     await service.answerQuestion('Question', 'fr');
 
     const call = llm.generateGroundedAnswer.mock.calls[0]?.[0];
-    expect(call?.passages.map((passage) => passage.id)).toEqual(['passage-001']);
+    expect(call?.passages.map((passage: { id: string }) => passage.id)).toEqual(['passage-001']);
   });
 
   it('rejects invalid questions before calling external services', async () => {
