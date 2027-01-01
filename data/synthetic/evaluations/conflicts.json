@@ -1,0 +1,27 @@
+[
+  {
+    "id": "CONFLICT-001",
+    "document_ids": [
+      "TEST-FR-01",
+      "TEST-FR-02"
+    ],
+    "topic": "testville_residence_processing_delay",
+    "trigger_terms": [
+      "délai",
+      "delai",
+      "durée",
+      "duree",
+      "temps de traitement",
+      "traitement",
+      "jours",
+      "jour",
+      "ch7al",
+      "chhal",
+      "wa9t",
+      "مدة",
+      "المدة",
+      "وقت"
+    ],
+    "reason": "Délais fictifs contradictoires : 3 et 10 jours."
+  }
+]

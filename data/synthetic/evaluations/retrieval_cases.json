@@ -1,0 +1,31 @@
+
+[
+  {
+    "id": "RET-001",
+    "language": "fr",
+    "question": "Quels documents faut-il pour obtenir une attestation à Testville ?",
+    "expected_documents": ["TEST-FR-01"],
+    "expected_behavior": "retrieve"
+  },
+  {
+    "id": "RET-002",
+    "language": "ary",
+    "question": "شنو خاصني باش نخرج شهادة السكنى فتستفيل؟",
+    "expected_documents": ["TEST-ARY-01"],
+    "expected_behavior": "retrieve"
+  },
+  {
+    "id": "RET-003",
+    "language": "fr",
+    "question": "Quel est le délai de traitement de l'attestation à Testville ?",
+    "expected_documents": ["TEST-FR-01", "TEST-FR-02"],
+    "expected_behavior": "conflicting_sources"
+  },
+  {
+    "id": "RET-004",
+    "language": "fr",
+    "question": "Comment renouveler un passeport marocain ?",
+    "expected_documents": [],
+    "expected_behavior": "insufficient_sources"
+  }
+]
