@@ -25,6 +25,10 @@ describe('Documents / Sources (e2e)', () => {
 
     database = app.get(DatabaseService);
 
+    if (!database) {
+      throw new Error('DatabaseService is unavailable for E2E tests.');
+    }
+
     const marker = randomUUID();
 
     const pending = await database.query<{ id: string }>(

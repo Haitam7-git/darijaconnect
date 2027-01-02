@@ -120,7 +120,7 @@ integrationSuite('RAG PostgreSQL integration', () => {
     if (
       databaseName !== TEST_DATABASE_NAME ||
       !['localhost', '127.0.0.1', '::1'].includes(hostname) ||
-      (parsedUrl.port && parsedUrl.port !== '5432')
+      (parsedUrl.port && !['5432', '5433'].includes(parsedUrl.port))
     ) {
       throw new Error(
         'Safety guard: integration tests only accept the local darijaconnect_rag_test database.',
@@ -392,7 +392,10 @@ integrationSuite('RAG PostgreSQL integration', () => {
     );
 
     const failedRunId = await ingestion.createRun(documentId);
-    expect(failedRunId).toBeTruthy();
+
+    if (failedRunId === null) {
+      throw new Error('Expected an ingestion run ID for an approved source.');
+    }
 
     const invalidContent = 'Replacement text contains an unsupported null byte: \u0000';
 
@@ -414,7 +417,7 @@ integrationSuite('RAG PostgreSQL integration', () => {
     );
 
     expect(after.rows).toEqual(before.rows);
-    await ingestion.markFailed(failedRunId!, 'INTEGRATION_EXPECTED_FAILURE');
+    await ingestion.markFailed(failedRunId, 'INTEGRATION_EXPECTED_FAILURE');
   });
 
   it('does not create ingestion runs for a source awaiting approval', async () => {
