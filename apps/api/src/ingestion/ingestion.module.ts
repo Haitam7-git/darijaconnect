@@ -5,6 +5,8 @@ import { AuthorizedDocumentFetcher } from './authorized-document-fetcher.js';
 import { HtmlTextExtractor } from './html-text-extractor.js';
 import { IngestionRepository } from './ingestion.repository.js';
 import { IngestionService } from './ingestion.service.js';
+import { IdaratiApiClient } from './idarati-api.client.js';
+import { IdaratiDocumentNormalizer } from './idarati-document.normalizer.js';
 import { TextChunkingService } from './text-chunking.service.js';
 
 @Module({
@@ -19,7 +21,9 @@ import { TextChunkingService } from './text-chunking.service.js';
     TextChunkingService,
     IngestionRepository,
     IngestionService,
+    IdaratiApiClient,
+    IdaratiDocumentNormalizer,
   ],
-  exports: [IngestionService],
+  exports: [IngestionService, IdaratiApiClient, IdaratiDocumentNormalizer],
 })
 export class IngestionModule {}
