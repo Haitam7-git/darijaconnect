@@ -1,5 +1,12 @@
 import {
-  ChangeDetectorRef, Component, DestroyRef, ElementRef, inject, signal, ViewChild,
+  ChangeDetectorRef,
+  Component,
+  DestroyRef,
+  ElementRef,
+  inject,
+  signal,
+  ViewChild,
+  HostListener,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -110,6 +117,11 @@ export class ChatPage {
 
   @ViewChild('messagesContainer')
   private messagesContainer?: ElementRef<HTMLElement>;
+
+  @ViewChild('helpDialog')
+  private helpDialog?: ElementRef<HTMLElement>;
+
+  private helpTrigger?: HTMLButtonElement;
 
   constructor() {
     // Route is optional to preserve isolated component tests that do not provide a router.
@@ -237,6 +249,68 @@ export class ChatPage {
         queryParamsHandling: 'merge',
         replaceUrl: true,
       });
+    }
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    if (this.helpOpen()) {
+      this.closeHelp();
+      return;
+    }
+
+    if (this.mobileSourcesOpen()) {
+      this.mobileSourcesOpen.set(false);
+      return;
+    }
+
+    if (this.sidebarOpen()) {
+      this.sidebarOpen.set(false);
+    }
+  }
+
+  openHelp(trigger: HTMLButtonElement): void {
+    this.helpTrigger = trigger;
+    this.helpOpen.set(true);
+
+    this.changeDetectorRef.detectChanges();
+
+    this.helpDialog?.nativeElement.querySelector<HTMLButtonElement>('button')?.focus();
+  }
+
+  closeHelp(): void {
+    this.helpOpen.set(false);
+    this.helpTrigger?.focus();
+  }
+
+  @HostListener('document:keydown.tab', ['$event'])
+  onDialogTab(event: Event): void {
+    if (!this.helpOpen() || !this.helpDialog) return;
+
+    const keyboardEvent = event as KeyboardEvent;
+
+    const buttons = Array.from(
+      this.helpDialog.nativeElement.querySelectorAll<HTMLButtonElement>('button:not([disabled])'),
+    );
+
+    if (!buttons.length) return;
+
+    const first = buttons[0];
+    const last = buttons[buttons.length - 1];
+    const active = document.activeElement;
+
+    if (
+      keyboardEvent.shiftKey &&
+      (active === first || !this.helpDialog.nativeElement.contains(active))
+    ) {
+      keyboardEvent.preventDefault();
+      last.focus();
+    } else if (
+      !keyboardEvent.shiftKey &&
+      (active === last || !this.helpDialog.nativeElement.contains(active))
+    ) {
+      keyboardEvent.preventDefault();
+      first.focus();
     }
   }
 }
