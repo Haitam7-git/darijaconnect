@@ -404,4 +404,101 @@ describe('ChatPage', () => {
     expect(component.language()).toBe('darija');
     expect(darijaButton?.getAttribute('aria-pressed')).toBe('true');
   });
+  it('should activate Darija from the inline language selector', () => {
+    const buttons: HTMLButtonElement[] = Array.from(
+      fixture.nativeElement.querySelectorAll('.inline-lang button'),
+    );
+
+    const darijaButton = buttons.find((button) => button.textContent?.trim() === 'الدارجة');
+
+    expect(darijaButton).toBeDefined();
+
+    darijaButton?.click();
+    fixture.detectChanges();
+
+    expect(component.language()).toBe('darija');
+    expect(darijaButton?.getAttribute('aria-pressed')).toBe('true');
+
+    const container: HTMLElement = fixture.nativeElement.querySelector('.chat-container');
+
+    expect(container.getAttribute('dir')).toBe('ltr');
+    expect(container.getAttribute('lang')).toBe('darija');
+  });
+  it('should close the help dialog when Escape is pressed', () => {
+    component.helpOpen.set(true);
+    fixture.detectChanges();
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+
+    fixture.detectChanges();
+
+    expect(component.helpOpen()).toBe(false);
+  });
+
+  it('should close the mobile sources panel when Escape is pressed', () => {
+    component.mobileSourcesOpen.set(true);
+    fixture.detectChanges();
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+
+    fixture.detectChanges();
+
+    expect(component.mobileSourcesOpen()).toBe(false);
+  });
+
+  it('should close the mobile sidebar when Escape is pressed', () => {
+    component.sidebarOpen.set(true);
+    fixture.detectChanges();
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+
+    fixture.detectChanges();
+
+    expect(component.sidebarOpen()).toBe(false);
+  });
+  it('should focus the help dialog and restore focus on close', () => {
+    const helpButton = fixture.nativeElement.querySelector(
+      '.chat-header-actions button',
+    ) as HTMLButtonElement;
+
+    helpButton.click();
+    fixture.detectChanges();
+
+    const dialog = fixture.nativeElement.querySelector('.help-modal') as HTMLElement;
+
+    expect(component.helpOpen()).toBe(true);
+    expect(dialog.contains(document.activeElement)).toBe(true);
+
+    component.closeHelp();
+    fixture.detectChanges();
+
+    expect(document.activeElement).toBe(helpButton);
+  });
+
+  it('should trap Tab navigation inside the help dialog', () => {
+    const helpButton = fixture.nativeElement.querySelector(
+      '.chat-header-actions button',
+    ) as HTMLButtonElement;
+
+    helpButton.click();
+    fixture.detectChanges();
+
+    const buttons = Array.from(
+      fixture.nativeElement.querySelectorAll('.help-modal button'),
+    ) as HTMLButtonElement[];
+
+    const last = buttons[buttons.length - 1];
+    last.focus();
+
+    const event = new KeyboardEvent('keydown', {
+      key: 'Tab',
+      bubbles: true,
+      cancelable: true,
+    });
+
+    document.dispatchEvent(event);
+
+    expect(event.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(buttons[0]);
+  });
 });
